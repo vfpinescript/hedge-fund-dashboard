@@ -1,5 +1,9 @@
 # Hedge Fund v2 — Full Status & Roadmap
 
+> **For the CURRENT trading-system state, read `HANDOFF.md` first.** This file is
+> the broader fund-operations roadmap and predates the Oct 2026 strategy,
+> dashboard, deploy, and leaderboard work.
+
 _Last updated: 2026-08-30_
 
 A hedge fund is far more than math. This tracks **every** function, not just the
