@@ -26,7 +26,10 @@ DESKS = {
     "trend": {
         "key_env": "ALPACA2_KEY_ID", "secret_env": "ALPACA2_SECRET",
         "strategy": "ma_timing", "gross": 0.90,
-        "assets": ["SPY", "QQQ", "BTC/USD", "ETH/USD"],
+        # Crypto REMOVED (it drove the -$4k drawdown and MA-timing has no edge on
+        # it). MA-timing on SPY/QQQ is defensive: it goes to CASH below the 200d
+        # average, so a selloff like this cannot run the book into the ground.
+        "assets": ["SPY", "QQQ"],
     },
     # NOTE: the ALPACA3 account was reassigned to the Congress-copy desk
     # (alpaca/congress_copy.py) and now trades ONLY disclosed congressional

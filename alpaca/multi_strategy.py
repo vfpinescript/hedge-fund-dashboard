@@ -30,7 +30,10 @@ MAX_POS_PCT = float(os.environ.get("MAX_POS_PCT", "0.20"))   # cap any single na
 # crypto is "on" it is a full-vol directional long and can dominate book risk
 # (observed ~65% of risk off ~22% of capital). This caps crypto's share of the
 # book's gross directional risk, de-levering it toward the cap (never up).
-CRYPTO_RISK_CAP = float(os.environ.get("CRYPTO_RISK_CAP", "0.40"))
+# Hard-cut from 0.40 to 0.15 after the Nov-2026 crypto selloff drove most of the
+# live losses: crypto may take at most 15% of the book's gross risk. Set
+# CRYPTO_RISK_CAP=0 to remove crypto from the main book entirely.
+CRYPTO_RISK_CAP = float(os.environ.get("CRYPTO_RISK_CAP", "0.15"))
 # Anomaly de-risk: when today's cross-sectional move across the book is in the
 # top (1 - ANOMALY_TRIGGER) most-extreme of the last year (robust Mahalanobis /
 # chi-square score), scale the whole book down toward ANOMALY_FLOOR. De-lever
