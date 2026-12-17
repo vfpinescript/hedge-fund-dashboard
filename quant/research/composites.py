@@ -453,9 +453,80 @@ def stacked_core_heavy(bars=BARS):
     return return_stacked(ensemble_core, w=1.5, bars=bars)
 
 
+def _omni_alpha_base(bars=BARS):
+    return _blend([("statarb", dual_class_statarb),
+                   ("trend", diversified_trend),
+                   ("rp", risk_parity)], bars=bars)
+
+def omni_alpha_ensemble(bars=BARS):
+    """The fund's flagship composite: blends dual-class stat-arb, diversified trend,
+    and risk parity for maximum robustness. Wrapped in aggressive risk management
+    (12% vol target, 5% DD throttle) to optimize the CAGR/MaxDD profile. Asset: PORTFOLIO."""
+    return risk_managed(
+        _omni_alpha_base,
+        target_vol=0.12, dd_trigger=0.05, dd_cut=0.6, bars=bars
+    )
+
+def volatility_harvest(symbols, cash_weight=0.0, band=0.20, bars=BARS):
+    """Shannon's Demon / volatility harvesting: hold FIXED target weights in the
+    assets (equal split of 1 - cash_weight) plus cash at the T-bill rate, and
+    rebalance back to target only when some weight drifts more than `band`
+    (relative) off its target. Band rebalancing keeps costs from eating the
+    harvest. Net of DEFAULT_COST_BPS on turnover.
+
+    Benchmark = the SAME starting weights never rebalanced (buy-and-hold), so the
+    gap between the two is exactly the harvested volatility, not drift.
+    HONEST: on a trending single asset the demon underperforms buy-and-hold (it
+    keeps selling the winner); it pays on volatile, low-drift, decorrelated legs."""
+    panel = _load_panel(symbols, bars).dropna()
+    if panel.empty or len(panel) < 300:
+        return None, None
+    rf = _riskfree_daily(panel.index).values
+    R = panel.values
+    n = R.shape[1]
+    tw = np.full(n, (1.0 - cash_weight) / n)              # target asset weights
+    hold = tw.copy(); cash = cash_weight                  # rebalanced book ($)
+    bh = tw.copy(); bh_cash = cash_weight                 # never-rebalanced book
+    strat, bench = [], []
+    for t in range(len(R)):
+        v0, b0 = hold.sum() + cash, bh.sum() + bh_cash
+        hold = hold * (1 + R[t]); cash *= (1 + rf[t])
+        bh = bh * (1 + R[t]); bh_cash *= (1 + rf[t])
+        v1 = hold.sum() + cash
+        w = hold / v1
+        if np.any(np.abs(w - tw) > band * tw):            # band breached
+            turnover = np.abs(tw * v1 - hold).sum() / v1
+            v1 = v1 * (1 - turnover * COST)               # pay costs
+            hold = tw * v1; cash = cash_weight * v1
+        strat.append(v1 / v0 - 1); bench.append((bh.sum() + bh_cash) / b0 - 1)
+    idx = panel.index
+    return pd.Series(strat, index=idx), pd.Series(bench, index=idx)
+
+
+def vol_harvest_qqq(bars=BARS):
+    """Textbook Shannon's Demon: 50% QQQ / 50% cash, band-rebalanced."""
+    return volatility_harvest(["QQQ"], cash_weight=0.5, bars=bars)
+
+
+HARVEST_BASKET = ["QQQ", "TLT", "GLD", "DBC", "EEM"]   # volatile, decorrelated legs
+
+
+def vol_harvest_basket(bars=BARS):
+    """Volatility harvesting across decorrelated volatile sleeves (equities,
+    long bonds, gold, commodities, EM), equal weight, band-rebalanced."""
+    return volatility_harvest(HARVEST_BASKET, cash_weight=0.0, bars=bars)
+
+
 # --- registry (pre-registered; run_all reports every one) ---------------------
 COMPOSITES = {
+    "vol_harvest_qqq": {"name": "Shannon's Demon (50% QQQ / 50% cash)",
+                        "family": "vol-harvest", "fn": vol_harvest_qqq},
+    "vol_harvest_basket": {"name": "Volatility Harvest (decorrelated basket)",
+                           "family": "vol-harvest", "fn": vol_harvest_basket},
+    "omni_alpha": {"name": "Omni-Alpha Ensemble (Sleeve Blend + Aggressive Risk Mgmt)",
+                   "family": "risk-managed", "fn": omni_alpha_ensemble},
     "dual_class_statarb": {"name": "Dual-Class Stat-Arb (market-neutral pairs)",
+
                            "family": "stat-arb", "fn": dual_class_statarb},
     "xsec_reversal": {"name": "Weekly Cross-Sectional Reversal (60 Minutes HFT)",
                       "family": "stat-arb", "fn": xsec_reversal},
@@ -490,7 +561,7 @@ COMPOSITES = {
     "ensemble":    {"name": "Ensemble (trend + xsec + risk parity, equal risk)",
                     "family": "ensemble", "fn": ensemble},
 }
-N_COMPOSITE_TRIALS = 32   # honest deflation: the pre-registered family (plain
+N_COMPOSITE_TRIALS = 34   # honest deflation: the pre-registered family (plain
                           # sleeves, stacked, risk-managed, vol-managed and
                           # vol-managed+trend variants) plus allowance for the
                           # lookback/weight/target-vol choices tried. (Pure

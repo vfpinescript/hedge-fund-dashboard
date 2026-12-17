@@ -118,6 +118,15 @@ STRATEGIES = {
     # (volatility targeting + drawdown throttle + regime filter via the trend
     # sleeve), NOT stop-losses. Optimizes risk EFFICIENCY (Calmar/Sharpe/shallow
     # drawdown), the right objective for live capital.
+    "vol_harvest_qqq": {"name": "Shannon's Demon (50% QQQ / 50% cash)", "family": "vol-harvest",
+                        "desc": "Shannon's volatility pump: hold 50% QQQ and 50% cash, rebalance back to 50/50 whenever a weight drifts 20% off target. The buy-and-hold line is the same 50/50 never rebalanced, so the gap is pure harvested volatility. Honest: on a trending asset the demon sells the winner and lags. Asset: PORTFOLIO.",
+                        "fn": None, "mode": "composite", "composite_id": "vol_harvest_qqq", "hold": 1},
+    "vol_harvest_basket": {"name": "Volatility Harvest (decorrelated basket)", "family": "vol-harvest",
+                           "desc": "Shannon's Demon across volatile, decorrelated sleeves (QQQ, TLT, GLD, DBC, EEM), equal weight, band-rebalanced. Where the harvest should actually show up. Buy-and-hold line = same basket never rebalanced. Asset: PORTFOLIO.",
+                           "fn": None, "mode": "composite", "composite_id": "vol_harvest_basket", "hold": 1},
+    "omni_alpha": {"name": "Omni-Alpha Ensemble (Sleeve Blend + Aggressive Risk Mgmt)",
+                      "family": "risk-managed", "desc": "Blends Dual-Class Stat-Arb, Diversified Trend, and Risk Parity with aggressive vol-targeting and DD throttle for maximum robustness. Asset: PORTFOLIO.",
+                      "fn": None, "mode": "composite", "composite_id": "omni_alpha", "hold": 21},
     "risk_managed_ensemble": {"name": "Risk-Managed Ensemble (vol-target + DD throttle)", "family": "risk-managed",
                               "desc": "Ensemble Core run through volatility targeting (constant 10% risk) and a drawdown throttle (de-levers into losing streaks), capped at 2.5x with financing. Cuts max drawdown to ~-16% while raising return above the unmanaged book. Calmar ~0.40 vs SPY ~0.16. The honest live-capital candidate. Asset: PORTFOLIO.",
                               "fn": None, "mode": "composite", "composite_id": "risk_managed_ensemble", "hold": 21},
