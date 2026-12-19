@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from alpaca.client import Alpaca
+from alpaca.guard import heartbeat, trading_halted
 from alpaca.strategy import _closes, REVERSAL_WINDOW, VOL_WINDOW
 
 INVESTED = float(os.environ.get("INVESTED", "0.90"))   # fraction of equity deployed
@@ -464,6 +465,12 @@ def execute(a=None):
     if DRY_RUN:
         p["dry_run"] = True
         return p
+    halt = trading_halted(a)
+    if halt:                                   # kill switch / drawdown limit
+        p["dry_run"] = False
+        p["halted"] = True
+        p["halt_reason"] = halt
+        return p
     eq_open = a.clock().get("is_open")
     submitted = []
     for o in p["orders"]:
@@ -482,4 +489,10 @@ def execute(a=None):
 
 
 if __name__ == "__main__":
-    print(json.dumps(execute(), indent=2))
+    try:
+        _res = execute()
+        heartbeat("main", _res)
+    except Exception as _e:
+        heartbeat("main", error=repr(_e))
+        raise
+    print(json.dumps(_res, indent=2))

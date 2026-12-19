@@ -1,0 +1,67 @@
+name: Account monitor (watchdog)
+
+# Runs every day, independent of the rebalancer, so it still fires if the
+# rebalancer dies or is paused. Checks drawdowns, drift from strategy targets
+# and rebalancer heartbeats. When anything needs attention the job FAILS, and
+# GitHub emails you about the failed run. It never places orders; past the
+# hard drawdown limit it only switches the kill switch on.
+
+on:
+  schedule:
+    - cron: "30 21 * * *"     # 21:30 UTC daily, after the US close
+  workflow_dispatch:
+
+permissions:
+  contents: write             # commit the status file and kill switch back
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+      ALPACA2_KEY_ID: ${{ secrets.ALPACA2_KEY_ID }}
+      ALPACA2_SECRET: ${{ secrets.ALPACA2_SECRET }}
+      ALPACA3_KEY_ID: ${{ secrets.ALPACA3_KEY_ID }}
+      ALPACA3_SECRET: ${{ secrets.ALPACA3_SECRET }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+      LSE_API_KEY: ${{ secrets.LSE_API_KEY }}
+      # Set the repo variable REBALANCER_PAUSED=0 once the rebalancer is running
+      # again, so a stopped rebalancer is reported as an alert.
+      REBALANCER_PAUSED: ${{ vars.REBALANCER_PAUSED || '1' }}
+      # Optional phone push: set the repo variable NTFY_TOPIC to a private topic.
+      NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Run watchdog
+        id: watch
+        continue-on-error: true
+        run: python -m alpaca.monitor
+
+      - name: Commit status (and kill switch, if tripped)
+        if: always()
+        run: |
+          git config user.name  "account-monitor"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f data_cache/monitor_status.json
+          [ -f data_cache/KILL_SWITCH ] && git add -f data_cache/KILL_SWITCH
+          git diff --staged --quiet || git commit -m "chore: monitor status [skip ci]"
+          git pull --rebase --autostash || true
+          git push || echo "push skipped"
+
+      - name: Fail the run when the watchdog raised an alert (triggers GitHub email)
+        if: steps.watch.outcome == 'failure'
+        run: |
+          echo "Monitor raised alerts:"; cat data_cache/monitor_status.json
+          exit 1

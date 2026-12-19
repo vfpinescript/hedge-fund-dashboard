@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from alpaca.client import Alpaca
+from alpaca.guard import heartbeat, trading_halted
 
 DRY_RUN = os.environ.get("DRY_RUN", "1") != "0"
 MIN_TRADE_DOLLARS = 50.0
@@ -122,6 +123,12 @@ def execute_desk(name):
     if DRY_RUN:
         p["dry_run"] = True
         return p
+    halt = trading_halted(a)
+    if halt:                                   # kill switch / drawdown limit
+        p["dry_run"] = False
+        p["halted"] = True
+        p["halt_reason"] = halt
+        return p
     eq_open = a.clock().get("is_open")
     submitted = []
     for o in p["orders"]:
@@ -143,4 +150,11 @@ def run_all():
 
 
 if __name__ == "__main__":
-    print(json.dumps(run_all(), indent=2))
+    try:
+        _res = run_all()
+        for _k, _v in _res.items():
+            heartbeat(f"desk_{_k}", _v)
+    except Exception as _e:
+        heartbeat("desk_trend", error=repr(_e))
+        raise
+    print(json.dumps(_res, indent=2))

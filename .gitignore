@@ -2,6 +2,9 @@
 venv/
 data_cache/
 !data_cache/composite_forward_track.json
+!data_cache/heartbeat.json
+!data_cache/monitor_status.json
+!data_cache/KILL_SWITCH
 __pycache__/
 external/
 node_modules/

@@ -173,6 +173,16 @@ def api_live():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/api/monitor")
+def api_monitor():
+    """Latest watchdog report written by alpaca/monitor.py (never places orders)."""
+    import json as _json
+    f = ROOT / "data_cache" / "monitor_status.json"
+    if not f.exists():
+        return jsonify({"status": "NO DATA", "alerts": ["monitor has not run yet: ./venv/bin/python -m alpaca.monitor"], "accounts": []})
+    return jsonify(_json.loads(f.read_text()))
+
+
 @app.route("/api/desks")
 def api_desks():
     try:
