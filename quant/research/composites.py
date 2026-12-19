@@ -150,7 +150,9 @@ def risk_parity(symbols=RP_BASKET, vol_win=63, hold=21, bars=BARS):
     w = (1.0 / vol)
     w = w.div(w.sum(axis=1), axis=0)                           # normalize to 1x gross
     reb = pd.DataFrame(np.nan, index=panel.index, columns=panel.columns)
-    reb.iloc[::hold] = w.iloc[::hold]
+    # an asset with no price on a rebalance day gets weight 0 (not its stale old
+    # weight), otherwise the book silently held up to 2x its capital
+    reb.iloc[::hold] = w.iloc[::hold].fillna(0.0)
     w = reb.ffill()
     gross = (w.shift(1) * panel).sum(axis=1)
     turn = w.diff().abs().sum(axis=1).fillna(0.0)
@@ -518,7 +520,18 @@ def vol_harvest_basket(bars=BARS):
 
 
 # --- registry (pre-registered; run_all reports every one) ---------------------
+def fund_allocator(bars=BARS):
+    """The whole fund: equal-risk blend of trend, risk parity, vol-managed tech and
+    the shortable dual-class pairs at a 10% vol target, rebuilt monthly from past
+    data only (walk-forward). See quant/research/allocator.py."""
+    from .allocator import backtest
+    strat = backtest()
+    return strat, _spy_bench(strat.index)
+
+
 COMPOSITES = {
+    "fund_allocator": {"name": "Fund Allocator (one book, equal risk, 10% vol)",
+                       "family": "fund", "fn": fund_allocator},
     "vol_harvest_qqq": {"name": "Shannon's Demon (50% QQQ / 50% cash)",
                         "family": "vol-harvest", "fn": vol_harvest_qqq},
     "vol_harvest_basket": {"name": "Volatility Harvest (decorrelated basket)",
@@ -561,7 +574,7 @@ COMPOSITES = {
     "ensemble":    {"name": "Ensemble (trend + xsec + risk parity, equal risk)",
                     "family": "ensemble", "fn": ensemble},
 }
-N_COMPOSITE_TRIALS = 34   # honest deflation: the pre-registered family (plain
+N_COMPOSITE_TRIALS = 35   # honest deflation: the pre-registered family (plain
                           # sleeves, stacked, risk-managed, vol-managed and
                           # vol-managed+trend variants) plus allowance for the
                           # lookback/weight/target-vol choices tried. (Pure

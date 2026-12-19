@@ -64,20 +64,12 @@ jobs:
       - name: Show mode
         run: echo "DRY_RUN=$DRY_RUN  (1 = preview only, 0 = live paper orders)"
 
-      - name: Rebalance main book (cross-asset trend + crypto + leverage + capped reversal)
+      # Step 2: ONE fund book on the MAIN account replaces the three separate
+      # desks (multi_strategy / desks / dual_class_pairs are kept in the repo).
+      # ALPACA2 and ALPACA3 are no longer traded.
+      - name: Rebalance the fund (allocator book on MAIN)
         continue-on-error: true
-        run: python -m alpaca.multi_strategy
-
-      - name: Rebalance trend desk (ALPACA2, MA-timing)
-        continue-on-error: true
-        run: python -m alpaca.desks
-
-      # ALPACA3 now runs the dual-class stat-arb desk (market-neutral pairs),
-      # replacing the congress-copy desk on that account. congress_copy.py is kept
-      # in the repo so it can be restored to a free account later.
-      - name: Dual-class stat-arb desk (ALPACA3, market-neutral GOOGL/GOOG + GEF)
-        continue-on-error: true
-        run: python -m alpaca.dual_class_pairs
+        run: python -m alpaca.fund
 
       - name: Snapshot accounts
         continue-on-error: true

@@ -39,22 +39,21 @@ STATUS_FILE = guard.STATE / "monitor_status.json"
 
 ACCOUNTS = [
     # name, key env, secret env, heartbeat desk name
-    ("MAIN",    "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "main"),
-    ("ALPACA2", "ALPACA2_KEY_ID",    "ALPACA2_SECRET",        "desk_trend"),
-    ("ALPACA3", "ALPACA3_KEY_ID",    "ALPACA3_SECRET",        "dual_class"),
+    ("MAIN",    "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "fund"),
+    ("ALPACA2", "ALPACA2_KEY_ID",    "ALPACA2_SECRET",        None),   # retired
+    ("ALPACA3", "ALPACA3_KEY_ID",    "ALPACA3_SECRET",        None),   # retired
 ]
 
 
 def _plan_orders(name: str, a: Alpaca) -> list:
     """Orders this account's strategy would place right now (a dry plan)."""
-    if name == "MAIN":
-        from alpaca import multi_strategy
-        return multi_strategy.plan(a).get("orders", [])
-    if name == "ALPACA2":
-        from alpaca import desks
-        return desks.plan_desk("trend")[1].get("orders", [])
-    from alpaca import dual_class_pairs
-    return dual_class_pairs.plan()[1].get("orders", [])
+    if name == "MAIN":                       # MAIN runs the fund allocator (step 2)
+        from alpaca import fund
+        return fund.plan(a).get("orders", [])
+    # ALPACA2 / ALPACA3 are retired since step 2 (one fund book on MAIN):
+    # their target is flat, so anything still held counts as drift.
+    return [{"symbol": p["symbol"], "side": "sell" if float(p["qty"]) > 0 else "buy",
+             "qty": abs(float(p["qty"]))} for p in a.positions()]
 
 
 def _drift(name: str, a: Alpaca, equity: float) -> tuple[float | None, list]:
@@ -93,7 +92,7 @@ def check() -> dict:
             row.update(equity=round(cur, 2), peak=round(peak, 2), drawdown=round(dd, 4))
             if dd <= -guard.DD_KILL:
                 row["issues"].append(f"drawdown {dd:.1%} from peak breaches the {guard.DD_KILL:.0%} hard limit")
-                if not guard.kill_switch_reason():
+                if desk and not guard.kill_switch_reason():   # retired accounts can't halt the fund
                     guard.set_kill_switch(f"{name} drawdown {dd:.1%}")
                     report["kill_switch"] = guard.kill_switch_reason()
             elif dd <= -DD_WARN:
@@ -104,11 +103,14 @@ def check() -> dict:
             if drift is None:
                 row["issues"].append(legs[0] if legs else "could not compute drift")
             elif drift > DRIFT_WARN:
-                row["issues"].append(f"out of sync with its strategy: {drift:.0%} of equity would need to trade")
+                row["issues"].append(f"out of sync with its strategy: {drift:.0%} of equity would need to trade"
+                                     if desk else f"retired account still holds {drift:.0%} of equity in positions")
         except Exception as e:
             row["issues"].append(f"account check failed: {str(e)[:100]}")
-        h = hb.get(desk)
-        if not h:
+        h = hb.get(desk) if desk else None
+        if desk is None:
+            row["heartbeat"] = "retired (should be empty)"
+        elif not h:
             row["heartbeat"] = "never recorded"
             if not PAUSED:
                 row["issues"].append("rebalancer has never logged a run")

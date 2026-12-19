@@ -122,6 +122,15 @@ def load_ohlcv(instrument: str, timeframe: str = "1d", bars: int = 2000,
         except Exception:
             pass  # cache is best-effort
 
+    # Stocks, ETFs and futures don't trade on weekends. The LSE feed has stray
+    # Saturday/Sunday bars for ~70 symbols; mixed with other assets they create
+    # dates where only one leg has a price, which broke rolling-vol weights
+    # (risk parity put up to 100% in TLT). Only crypto keeps its weekends.
+    if not yh.endswith("-USD"):
+        wk = pd.to_datetime(df.index).dayofweek >= 5
+        if wk.any():
+            df = df.loc[~wk]
+
     if len(df) > bars:
         df = df.iloc[-bars:]
 

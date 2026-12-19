@@ -1,0 +1,121 @@
+"""
+Fund rebalancer: trades ONE account to the fund allocator's book
+(quant/research/allocator.py), replacing the three separate desks.
+
+    ./venv/bin/python -m alpaca.fund            # preview (DRY_RUN=1 default)
+    DRY_RUN=0 ./venv/bin/python -m alpaca.fund  # place the orders
+
+Safety: preview by default; refuses to trade when the kill switch is on or the
+account is past its drawdown limit (alpaca/guard.py); skips symbols Alpaca
+won't let us short; never trades crypto (the fund has none); logs a heartbeat
+for the watchdog. Shorts are whole shares (Alpaca rule) and a long-to-short
+flip is sent as two orders (close, then open).
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from alpaca.client import Alpaca
+from alpaca.guard import heartbeat, trading_halted
+
+DRY_RUN = os.environ.get("DRY_RUN", "1") == "1"
+KEY_ENV = os.environ.get("FUND_KEY_ENV", "ALPACA_API_KEY_ID")
+SECRET_ENV = os.environ.get("FUND_SECRET_ENV", "ALPACA_API_SECRET_KEY")
+MIN_TRADE_DOLLARS = float(os.environ.get("FUND_MIN_TRADE", "100"))
+
+
+def account() -> Alpaca:
+    return Alpaca(key_env=KEY_ENV, secret_env=SECRET_ENV)
+
+
+def _qty(q: float, whole: bool) -> float:
+    return float(int(abs(q))) if whole else round(abs(q), 3)
+
+
+def plan(a: Alpaca | None = None, book: dict | None = None) -> dict:
+    from quant.research.allocator import target_weights
+    a = a or account()
+    book = book or target_weights()
+    from quant.research.allocator import LIVE_PAIRS
+    equity = float(a.account()["equity"])
+    al = lambda s: s.replace("-", ".")                    # Yahoo GEF-B -> Alpaca GEF.B
+    weights = {al(k): v for k, v in book["weights"].items()}
+    pairs = [(al(x), al(y)) for x, y, *_ in LIVE_PAIRS]
+    pos = {p["symbol"]: (float(p["qty"]), float(p["current_price"])) for p in a.positions()}
+    orders, skipped = [], []
+    prices = {}
+    for sym in set(weights) | set(pos):
+        prices[sym] = pos.get(sym, (0.0, None))[1] or a.latest_trade(sym)
+        if not prices[sym]:
+            skipped.append({"symbol": sym, "reason": "no price"})
+        elif weights.get(sym, 0) < 0 and not a.asset(sym).get("shortable", False):
+            skipped.append({"symbol": sym, "reason": "not shortable on Alpaca"})
+            weights[sym] = 0.0
+    bad = {x["symbol"] for x in skipped}
+    for x, y in pairs:                                    # a pair trades both legs or neither
+        if x in bad or y in bad:
+            weights[x] = weights[y] = 0.0
+            skipped.append({"symbol": f"{x}/{y}", "reason": "pair dropped: one leg untradeable"})
+    for sym in sorted(set(weights) | set(pos)):
+        w = weights.get(sym, 0.0)
+        cur = pos.get(sym, (0.0, None))[0]
+        px = prices.get(sym)
+        if not px:
+            continue
+        want = w * equity / px
+        if w < 0:
+            want = -float(int(abs(want)))               # whole shares when short
+        if abs(want - cur) * px < MIN_TRADE_DOLLARS and not (want == 0 and cur != 0):
+            continue
+        legs = []
+        if cur > 0 > want or cur < 0 < want:            # flip: close, then open
+            legs.append((-cur, True))
+            legs.append((want, want < 0))
+        else:
+            legs.append((want - cur, want < 0 or cur < 0))
+        for d, whole in legs:
+            q = _qty(d, whole)
+            if q > 0:
+                orders.append({"symbol": sym, "side": "buy" if d > 0 else "sell",
+                               "qty": q, "usd": round(q * px), "target_w": round(w, 4)})
+    return {"equity": equity, "gross": book["gross"], "net": book["net"],
+            "sleeve_budget": book["sleeve_budget"], "fund_scale": book["fund_scale"],
+            "weights": weights, "n_orders": len(orders), "orders": orders,
+            "skipped": skipped}
+
+
+def execute(a: Alpaca | None = None) -> dict:
+    a = a or account()
+    p = plan(a)
+    if DRY_RUN:
+        p["dry_run"] = True
+        return p
+    halt = trading_halted(a)
+    if halt:
+        p.update(dry_run=False, halted=True, halt_reason=halt)
+        return p
+    if not a.clock().get("is_open"):
+        p.update(dry_run=False, submitted=[], note="market closed, nothing sent")
+        return p
+    sent = []
+    # sells first, so buys have the cash
+    for o in sorted(p["orders"], key=lambda o: o["side"] != "sell"):
+        r = a.submit_order(o["symbol"], o["qty"], o["side"])
+        sent.append({**o, "status": r.get("status"), "error": r.get("message")})
+    p.update(dry_run=False, submitted=sent)
+    return p
+
+
+if __name__ == "__main__":
+    try:
+        _res = execute()
+        heartbeat("fund", _res)
+    except Exception as _e:
+        heartbeat("fund", error=repr(_e))
+        raise
+    print(json.dumps({k: v for k, v in _res.items() if k != "weights"}, indent=2))

@@ -118,6 +118,9 @@ STRATEGIES = {
     # (volatility targeting + drawdown throttle + regime filter via the trend
     # sleeve), NOT stop-losses. Optimizes risk EFFICIENCY (Calmar/Sharpe/shallow
     # drawdown), the right objective for live capital.
+    "fund_allocator": {"name": "Fund Allocator (one book, equal risk, 10% vol)", "family": "fund",
+                       "desc": "The live fund: one portfolio that splits risk equally across the four sleeves that held up (diversified trend, risk parity, volatility-managed tech, shortable dual-class pairs), sized to 10% yearly volatility, with fund-wide limits (no crypto, max 20% in one name, max 1.5x exposure). Rebuilt each month from past data only. Lower return than SPY, far smaller crashes. Asset: PORTFOLIO.",
+                       "fn": None, "mode": "composite", "composite_id": "fund_allocator", "hold": 1},
     "vol_harvest_qqq": {"name": "Shannon's Demon (50% QQQ / 50% cash)", "family": "vol-harvest",
                         "desc": "Shannon's volatility pump: hold 50% QQQ and 50% cash, rebalance back to 50/50 whenever a weight drifts 20% off target. The buy-and-hold line is the same 50/50 never rebalanced, so the gap is pure harvested volatility. Honest: on a trending asset the demon sells the winner and lags. Asset: PORTFOLIO.",
                         "fn": None, "mode": "composite", "composite_id": "vol_harvest_qqq", "hold": 1},
