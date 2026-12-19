@@ -352,9 +352,30 @@ def run_strategy(strategy_id, instrument, cost_bps=DEFAULT_COST_BPS, bars=6000) 
     }
 
 
+def pruned_combos() -> dict:
+    """{strategy_id: set(assets)} that lost in BOTH backtest and forward test
+    (built by scripts/prune_combos.py). Hidden from the dashboard views."""
+    import json
+    from pathlib import Path
+    p = Path(__file__).with_name("pruned_combos.json")
+    try:
+        return {k: set(v) for k, v in json.loads(p.read_text())["pruned"].items()}
+    except Exception:
+        return {}
+
+
+def is_pruned(strategy_id, asset, _cache={}) -> bool:
+    if "p" not in _cache:
+        _cache["p"] = pruned_combos()
+    return asset in _cache["p"].get(strategy_id, ())
+
+
 def library():
     from quant.research.pairs import PAIRS
     return {
+        # strategy+asset combos negative in both backtest and forward test: the
+        # Backtest page hides those assets when that strategy is selected
+        "pruned": {k: sorted(v) for k, v in pruned_combos().items()},
         "strategies": [{"id": k, "mode": v.get("mode"),
                         **{f: v[f] for f in ("name", "family", "desc")}}
                        for k, v in STRATEGIES.items()],
