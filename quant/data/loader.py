@@ -94,7 +94,13 @@ def load_ohlcv(instrument: str, timeframe: str = "1d", bars: int = 2000,
     # LSE price-only bars with Yahoo bars and are deliberately ignored.
     cache = _CACHE_DIR / f"{yh.replace('=','_').replace('^','idx_').replace('!','')}_{timeframe}_tr.parquet"
 
-    if use_cache and cache.exists() and (time.time() - cache.stat().st_mtime) < _CACHE_TTL_SECONDS:
+    snap = os.environ.get("DATA_SNAPSHOT")             # point-in-time replay (quant/data/vintage.py)
+    if snap:
+        f = Path(snap) / f"{yh}.parquet"
+        if not f.exists():
+            raise RuntimeError(f"{instrument} not in snapshot {snap}")
+        df = pd.read_parquet(f)
+    elif use_cache and cache.exists() and (time.time() - cache.stat().st_mtime) < _CACHE_TTL_SECONDS:
         df = pd.read_parquet(cache)
     else:
         df = None

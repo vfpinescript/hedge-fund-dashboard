@@ -1,0 +1,175 @@
+{
+ "tag": "2026-12-20",
+ "taken_at": "2026-12-20T17:47:40+00:00",
+ "source": "Yahoo total return (auto_adjust) via quant.data.loader",
+ "series": {
+  "DBA": {
+   "rows": 5021,
+   "first": "2007-01-05",
+   "last": "2026-12-18",
+   "returns_sha256": "c98ccf0821b630c6"
+  },
+  "DBC": {
+   "rows": 5251,
+   "first": "2006-02-06",
+   "last": "2026-12-18",
+   "returns_sha256": "6a2665682811d65a"
+  },
+  "EEM": {
+   "rows": 5960,
+   "first": "2003-04-14",
+   "last": "2026-12-18",
+   "returns_sha256": "066bf4834a2fb773"
+  },
+  "EFA": {
+   "rows": 6366,
+   "first": "2001-08-27",
+   "last": "2026-12-18",
+   "returns_sha256": "e524bf655ce11d17"
+  },
+  "EWJ": {
+   "rows": 7740,
+   "first": "1996-03-18",
+   "last": "2026-12-18",
+   "returns_sha256": "df36bbd46368f1e4"
+  },
+  "FXE": {
+   "rows": 5288,
+   "first": "2005-12-12",
+   "last": "2026-12-18",
+   "returns_sha256": "22fad5b4edc1af2a"
+  },
+  "FXI": {
+   "rows": 5585,
+   "first": "2004-10-08",
+   "last": "2026-12-18",
+   "returns_sha256": "06ef1e1b0fdb0230"
+  },
+  "FXY": {
+   "rows": 4995,
+   "first": "2007-02-13",
+   "last": "2026-12-18",
+   "returns_sha256": "784dd9fed3b9824e"
+  },
+  "GEF": {
+   "rows": 7753,
+   "first": "1996-02-28",
+   "last": "2026-12-18",
+   "returns_sha256": "ffbf686e94991518"
+  },
+  "GEF-B": {
+   "rows": 5838,
+   "first": "2003-10-07",
+   "last": "2026-12-18",
+   "returns_sha256": "ec82fa8df0e4fda7"
+  },
+  "GLD": {
+   "rows": 5556,
+   "first": "2004-11-18",
+   "last": "2026-12-18",
+   "returns_sha256": "6663a41a3711f149"
+  },
+  "GOOG": {
+   "rows": 5620,
+   "first": "2004-08-19",
+   "last": "2026-12-18",
+   "returns_sha256": "d38d7c1972a79abb"
+  },
+  "GOOGL": {
+   "rows": 5620,
+   "first": "2004-08-19",
+   "last": "2026-12-18",
+   "returns_sha256": "18b3435aea9b015a"
+  },
+  "HYG": {
+   "rows": 4956,
+   "first": "2007-04-11",
+   "last": "2026-12-18",
+   "returns_sha256": "52ae01b5baaa0f91"
+  },
+  "IEF": {
+   "rows": 6138,
+   "first": "2002-07-30",
+   "last": "2026-12-18",
+   "returns_sha256": "3411ad417ebd4f8f"
+  },
+  "IWM": {
+   "rows": 6681,
+   "first": "2000-05-26",
+   "last": "2026-12-18",
+   "returns_sha256": "112c23aa954dec3d"
+  },
+  "LQD": {
+   "rows": 6138,
+   "first": "2002-07-30",
+   "last": "2026-12-18",
+   "returns_sha256": "e6c5b76f92a66a2e"
+  },
+  "QQQ": {
+   "rows": 6989,
+   "first": "1999-03-10",
+   "last": "2026-12-18",
+   "returns_sha256": "67c4b1ad0b3a6f2d"
+  },
+  "SHY": {
+   "rows": 6138,
+   "first": "2002-07-30",
+   "last": "2026-12-18",
+   "returns_sha256": "69f75dd82531cbd9"
+  },
+  "SLV": {
+   "rows": 5194,
+   "first": "2006-04-28",
+   "last": "2026-12-18",
+   "returns_sha256": "92661d918dbdb86e"
+  },
+  "SMH": {
+   "rows": 6676,
+   "first": "2000-06-05",
+   "last": "2026-12-18",
+   "returns_sha256": "a9ffd27a5513cc26"
+  },
+  "SPY": {
+   "rows": 8531,
+   "first": "1993-01-29",
+   "last": "2026-12-18",
+   "returns_sha256": "77d80f842445c309"
+  },
+  "TLT": {
+   "rows": 6138,
+   "first": "2002-07-30",
+   "last": "2026-12-18",
+   "returns_sha256": "c334b999c05cb168"
+  },
+  "UNG": {
+   "rows": 4951,
+   "first": "2007-04-18",
+   "last": "2026-12-18",
+   "returns_sha256": "39ff6a9c0a1d0b20"
+  },
+  "USO": {
+   "rows": 5207,
+   "first": "2006-04-10",
+   "last": "2026-12-18",
+   "returns_sha256": "b5c32a28dac2964a"
+  },
+  "UUP": {
+   "rows": 4984,
+   "first": "2007-03-01",
+   "last": "2026-12-18",
+   "returns_sha256": "34114fa6b3490dd1"
+  },
+  "XLK": {
+   "rows": 7041,
+   "first": "1998-12-22",
+   "last": "2026-12-18",
+   "returns_sha256": "738b2386d94534c1"
+  },
+  "_DGS3MO": {
+   "rows": 11323,
+   "first": "1981-09-01",
+   "last": "2026-12-17",
+   "source": "FRED DGS3MO"
+  }
+ }
+}

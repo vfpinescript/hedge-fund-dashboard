@@ -33,3 +33,18 @@ def setting(section: str, key: str, env: str | None = None, default=None):
             return type(base)(float(raw)) if isinstance(base, float) else int(float(raw))
         return raw
     return _load().get(section, {}).get(key, default)
+
+
+def load_project_env() -> None:
+    """Load the gitignored .env into os.environ (without overriding variables
+    already set). Data modules call this at import, so API keys are present
+    whether code runs from the dashboard, a script or a test. Before this,
+    scripts silently ran without FRED (flat 2% risk-free instead of T-bills)."""
+    env = CONFIG.parent / ".env"
+    if not env.exists():
+        return
+    for line in env.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))

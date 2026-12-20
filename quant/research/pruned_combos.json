@@ -1,7 +1,7 @@
 {
  "forward_start": "2026-07-01",
  "checked": 2332,
- "n_pruned": 792,
+ "n_pruned": 795,
  "pruned": {
   "reversal_7": [
    "AAPL",
@@ -685,6 +685,7 @@
    "IBM",
    "GBPUSD",
    "USDJPY",
+   "USDCAD",
    "NZDUSD",
    "EURJPY",
    "GBPJPY",
@@ -703,7 +704,6 @@
    "COFFEE",
    "CATTLE",
    "LEANHOGS",
-   "TLT",
    "GOVT",
    "FTSE",
    "VIX",
@@ -714,6 +714,7 @@
    "GDXJ",
    "UNG",
    "EWJ",
+   "6E1!",
    "6J1!",
    "SQQQ",
    "SPXS",
@@ -798,12 +799,14 @@
   "ma_timing_1x": [
    "WFC",
    "UPS",
-   "NZDUSD",
+   "EURCHF",
+   "EURCAD",
    "AUDNZD",
    "NATGAS",
    "CORN",
    "OATS",
    "LEANHOGS",
+   "FTSE",
    "VIX",
    "XLRE",
    "GDX",
