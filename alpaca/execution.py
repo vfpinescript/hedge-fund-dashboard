@@ -24,10 +24,15 @@ from datetime import datetime, timezone
 
 from alpaca.guard import STATE
 
-STYLE = os.environ.get("EXEC_STYLE", "close")          # close | limit
-LIMIT_BUFFER_BPS = float(os.environ.get("LIMIT_BUFFER_BPS", "20"))
-MAX_SLIP_BPS = float(os.environ.get("MAX_SLIP_BPS", "30"))   # hard cap vs mid
-MIN_LIMIT_DOLLARS = float(os.environ.get("MIN_LIMIT_DOLLARS", "25"))
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+from settings import setting  # noqa: E402
+
+STYLE = setting("execution", "style", env="EXEC_STYLE", default="close")   # close | limit
+LIMIT_BUFFER_BPS = float(setting("execution", "limit_buffer_bps", env="LIMIT_BUFFER_BPS", default=20))
+MAX_SLIP_BPS = float(setting("execution", "max_slip_bps", env="MAX_SLIP_BPS", default=30))
+MIN_LIMIT_DOLLARS = float(setting("execution", "min_limit_dollars", env="MIN_LIMIT_DOLLARS", default=25))
 MOC_CUTOFF_MIN = 12                                     # auction closes 15:50 ET
 SENT_LOG = STATE / "orders_sent.jsonl"
 

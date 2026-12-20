@@ -1,6 +1,6 @@
 {
  "frozen_on": "2026-12-20",
- "code_hash": "400a4d79ec27ba52",
+ "code_hash": "1568f91e51249eaa",
  "members": {
   "fund_allocator": "the live fund (alpaca/fund.py on MAIN)",
   "trend": "diversified trend sleeve",

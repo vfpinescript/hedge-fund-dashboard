@@ -27,7 +27,12 @@ from alpaca.guard import STATE
 from alpaca.execution import SENT_LOG
 
 FILLS = STATE / "fills.jsonl"
-ASSUMED_BPS = 5.0
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+from settings import setting  # noqa: E402
+
+ASSUMED_BPS = float(setting("execution", "assumed_cost_bps", default=5.0))
 SINCE = os.environ.get("FILLS_SINCE", "2026-06-01T00:00:00Z")
 ACCOUNTS = [("MAIN", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY"),
             ("ALPACA2", "ALPACA2_KEY_ID", "ALPACA2_SECRET"),

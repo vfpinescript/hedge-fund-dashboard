@@ -24,7 +24,12 @@ HEARTBEAT = STATE / "heartbeat.json"
 KILL_FILE = STATE / "KILL_SWITCH"
 
 # Hard drawdown limit from the account's peak equity: beyond it, trading halts.
-DD_KILL = float(os.environ.get("DD_KILL", "0.15"))
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+from settings import setting  # noqa: E402
+
+DD_KILL = float(setting("risk", "dd_kill", env="DD_KILL", default=0.15))
 
 
 def _now() -> str:

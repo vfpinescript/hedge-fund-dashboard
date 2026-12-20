@@ -1,0 +1,30 @@
+# Operating settings for the live paper fund: risk limits, monitoring and
+# execution. One place to read and change them.
+#
+# Precedence: an environment variable with the same name (shown in [brackets])
+# wins over this file, so GitHub Actions and one-off runs can still override.
+#
+# Strategy parameters (sleeves, vol target, position caps of the allocator) are
+# deliberately NOT here: they are frozen in code for the step-3 lockbox
+# (quant/research/shortlist.json). Editing them voids the lockbox and restarts
+# the 126-day clock.
+
+[risk]
+dd_kill = 0.15           # [DD_KILL] kill switch at this drawdown from peak
+dd_warn = 0.05           # [DD_WARN] warning at this drawdown from peak
+
+[monitor]
+drift_warn = 0.25        # [DRIFT_WARN] alert when this share of equity would need to trade
+stale_hours = 72         # [STALE_HOURS] alert when the rebalancer has not run for this long
+
+[execution]
+style = "close"          # [EXEC_STYLE] "close" = closing auction, "limit" = marketable limits only
+limit_buffer_bps = 20    # [LIMIT_BUFFER_BPS] how far through the quote a marketable limit goes
+max_slip_bps = 30        # [MAX_SLIP_BPS] a limit is never priced further than this from the mid
+min_limit_dollars = 25   # [MIN_LIMIT_DOLLARS] smaller fractional leftovers are not sent
+assumed_cost_bps = 5     # what backtests charge per trade; fills are judged against it
+
+[fund]
+min_trade_dollars = 100  # [FUND_MIN_TRADE] skip rebalancing trades smaller than this
+key_env = "ALPACA_API_KEY_ID"        # [FUND_KEY_ENV] which account the fund trades
+secret_env = "ALPACA_API_SECRET_KEY" # [FUND_SECRET_ENV]
