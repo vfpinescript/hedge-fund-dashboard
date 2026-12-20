@@ -15,6 +15,12 @@ import time
 import pandas as pd
 import requests
 
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[2]))
+from settings import load_project_env  # noqa: E402
+load_project_env()
+
 FRED_KEY = os.environ.get("FRED_API_KEY")
 EIA_KEY = os.environ.get("EIA_API_KEY")
 
@@ -121,6 +127,12 @@ def riskfree_series(start: str | None = None) -> pd.Series:
     """3-month T-bill (DGS3MO) as a DAILY DECIMAL rate (e.g. 0.0426), the honest
     time-varying risk-free / cash rate, replacing a hard-coded constant. Falls
     back to an empty series if FRED is unavailable (callers use a default)."""
+    import os
+    from pathlib import Path
+    snap = os.environ.get("DATA_SNAPSHOT")        # point-in-time replay
+    if snap:
+        f = Path(snap) / "_DGS3MO.parquet"
+        return pd.read_parquet(f)["rate"] if f.exists() else pd.Series(dtype=float)
     try:
         s = fred_series("DGS3MO", start=start) / 100.0
         return s

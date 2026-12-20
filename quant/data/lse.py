@@ -45,6 +45,12 @@ def to_lse_symbol(instrument: str) -> str | None:
     return None
 
 
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[2]))
+from settings import load_project_env  # noqa: E402
+load_project_env()
+
 def _key():
     return os.environ.get("LSE_API_KEY")
 
