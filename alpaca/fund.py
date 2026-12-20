@@ -93,20 +93,32 @@ def execute(a: Alpaca | None = None) -> dict:
     a = a or account()
     p = plan(a)
     if DRY_RUN:
+        from alpaca.execution import build
         p["dry_run"] = True
+        p["tickets"] = build(a, p["orders"])           # how they WOULD be sent
         return p
     halt = trading_halted(a)
     if halt:
         p.update(dry_run=False, halted=True, halt_reason=halt)
         return p
-    if not a.clock().get("is_open"):
+    clock = a.clock()
+    if not clock.get("is_open"):
         p.update(dry_run=False, submitted=[], note="market closed, nothing sent")
         return p
-    sent = []
-    # sells first, so buys have the cash
-    for o in sorted(p["orders"], key=lambda o: o["side"] != "sell"):
-        r = a.submit_order(o["symbol"], o["qty"], o["side"])
-        sent.append({**o, "status": r.get("status"), "error": r.get("message")})
+    from alpaca.execution import build, send
+    # cancel our own still-open orders (e.g. this morning's closing-auction
+    # orders) first, so a second run replaces them instead of doubling them
+    stale = [o for o in a.orders(status="open", limit=500)
+             if str(o.get("client_order_id", "")).startswith("fund-")]
+    for o in stale:
+        a.cancel_order(o["id"])
+    if stale:
+        import time
+        time.sleep(3)
+        a = account()                                    # fresh view after cancels
+        p = plan(a)
+    p["cancelled_stale"] = len(stale)
+    sent = send(a, build(a, p["orders"], clock), account="MAIN", tag="fund")
     p.update(dry_run=False, submitted=sent)
     return p
 

@@ -53,13 +53,20 @@ class Alpaca:
                             timeout=20).json()
 
     def submit_order(self, symbol: str, qty: float, side: str,
-                     type_: str = "market", tif: str = "day") -> dict:
+                     type_: str = "market", tif: str = "day",
+                     limit_price: float | None = None,
+                     client_order_id: str | None = None) -> dict:
         """side: 'buy'|'sell'. qty in shares/coins (fractional allowed).
-        Crypto ('BTC/USD') must use time_in_force 'gtc'."""
+        Crypto ('BTC/USD') must use time_in_force 'gtc'. tif='cls' = closing
+        auction (market-on-close, whole shares only, before 15:50 ET)."""
         if "/" in symbol:
             tif = "gtc"
         body = {"symbol": symbol, "qty": str(qty), "side": side,
                 "type": type_, "time_in_force": tif}
+        if limit_price is not None:
+            body["limit_price"] = str(round(limit_price, 2))
+        if client_order_id:
+            body["client_order_id"] = client_order_id
         return requests.post(f"{PAPER_BASE}/v2/orders", headers=self.h, json=body, timeout=20).json()
 
     def crypto_bars(self, symbols="BTC/USD,ETH/USD", days=400) -> dict:
@@ -69,6 +76,9 @@ class Alpaca:
                          params={"symbols": symbols, "timeframe": "1Day", "limit": 10000,
                                  "start": start}, timeout=30).json()
         return r.get("bars") or {}
+
+    def cancel_order(self, order_id: str) -> int:
+        return requests.delete(f"{PAPER_BASE}/v2/orders/{order_id}", headers=self.h, timeout=20).status_code
 
     def close_position(self, symbol: str) -> dict:
         return requests.delete(f"{PAPER_BASE}/v2/positions/{symbol}", headers=self.h, timeout=20).json()
@@ -85,20 +95,36 @@ class Alpaca:
         except Exception:
             return None
 
+    def latest_quote(self, symbol: str) -> Optional[dict]:
+        """Best bid/ask (IEX feed on the free tier)."""
+        r = requests.get(f"{DATA_BASE}/v2/stocks/{symbol}/quotes/latest",
+                         headers=self.h, timeout=20).json()
+        try:
+            q = r["quote"]
+            bid, ask = float(q["bp"]), float(q["ap"])
+            return {"bid": bid, "ask": ask} if bid > 0 and ask >= bid else None
+        except Exception:
+            return None
+
+    def closed_orders(self, after: str, limit: int = 500) -> list:
+        return requests.get(f"{PAPER_BASE}/v2/orders", headers=self.h,
+                            params={"status": "closed", "limit": limit, "after": after,
+                                    "direction": "asc"}, timeout=30).json()
+
     def portfolio_history(self, period: str = "1M", timeframe: str = "1D") -> dict:
         """Account equity curve: {timestamp:[epoch], equity:[...], profit_loss:[...]}."""
         return requests.get(f"{PAPER_BASE}/v2/account/portfolio/history",
                             headers=self.h, params={"period": period, "timeframe": timeframe},
                             timeout=20).json()
 
-    def daily_bars(self, symbol: str, days: int = 400) -> "list[dict]":
+    def daily_bars(self, symbol: str, days: int = 400, adjustment: str = "all") -> "list[dict]":
         """Daily bars, oldest→newest. Uses IEX feed (free tier)."""
         import datetime as dt
         start = (dt.datetime.utcnow() - dt.timedelta(days=days * 2)).strftime("%Y-%m-%d")
         out, page = [], None
         while True:
             params = {"timeframe": "1Day", "start": start, "limit": 10000, "feed": "iex",
-                      "adjustment": "all"}
+                      "adjustment": adjustment}
             if page:
                 params["page_token"] = page
             r = requests.get(f"{DATA_BASE}/v2/stocks/{symbol}/bars",

@@ -5,6 +5,8 @@ data_cache/
 !data_cache/heartbeat.json
 !data_cache/monitor_status.json
 !data_cache/KILL_SWITCH
+!data_cache/fills.jsonl
+!data_cache/orders_sent.jsonl
 __pycache__/
 external/
 node_modules/

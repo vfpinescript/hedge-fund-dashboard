@@ -127,6 +127,17 @@ def check() -> dict:
                 row["issues"].append(f"{h['n_order_errors']} orders were rejected last run")
         report["accounts"].append(row)
         report["alerts"] += [f"{name}: {i}" for i in row["issues"]]
+    try:                                     # execution quality (alpaca/fills.py)
+        from alpaca import fills
+        fills.sync()
+        ex = fills.report(last=40)
+        report["execution"] = ex
+        if ex["n"] >= 10 and ex["avg_cost_vs_close_bps"] > 2 * ex["assumed_bps"]:
+            report["alerts"].append(
+                f"execution: last {ex['n']} fills cost {ex['avg_cost_vs_close_bps']} bps vs the close, "
+                f"over 2x the {ex['assumed_bps']} bps the backtest assumes")
+    except Exception as e:
+        report["execution"] = {"error": str(e)[:100]}
     if report["kill_switch"]:
         report["alerts"].insert(0, f"KILL SWITCH ON: {report['kill_switch']}")
     report["status"] = "ALERT" if report["alerts"] else "OK"

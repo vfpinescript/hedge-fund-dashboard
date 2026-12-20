@@ -17,7 +17,7 @@ on:
   # ====================================================================
   # schedule:
   #   - cron: "0 15 * * 1-5"    # 15:00 UTC, mid US session
-  #   - cron: "45 19 * * 1-5"   # 19:45 UTC, ~15 min before the US close
+  #   - cron: "15 19 * * 1-5"   # 19:15 UTC: 14:15 ET (winter) / 15:15 ET (summer), before the 15:50 ET closing-auction cutoff
   workflow_dispatch:
     inputs:
       dry_run:
@@ -86,5 +86,6 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data_cache/composite_forward_track.json
           git add -f data_cache/heartbeat.json || true
+          git add -f data_cache/orders_sent.jsonl || true
           git diff --staged --quiet || git commit -m "chore: append composite forward-test track [skip ci]"
           git push || echo "push skipped (no changes or no permission)"
