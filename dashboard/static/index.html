@@ -123,7 +123,7 @@
         <div class="signals-head">
           <div>
             <h2>Leaderboard <span class="badge-real">TOP 20</span></h2>
-            <p>The best strategy and asset combinations. <b>Long-Term</b> ranks the full-history backtests by profit weighted by robustness (CAGR x DSR), so an overfit high-return cell cannot top a proven one. <b>Short-Term</b> ranks the live forward test (out-of-sample since the tracking start) by recent return. Long-term is backtest, so treat it as a hypothesis; short-term is real but small-sample.</p>
+            <p>The best strategy and asset combinations. <b>Long-Term</b> ranks the forward test (out-of-sample since the tracking start) by consistency and risk-adjusted return (Forward Sharpe), so only robust forward performers top the list. <b>Short-Term</b> ranks the live forward test by recent return. Both are real out-of-sample results, with long-term focusing on stability and short-term on momentum.</p>
           </div>
         </div>
         <div id="leaderboardBody"><div class="loading">Computing the leaderboard…</div></div>
@@ -213,6 +213,7 @@
           </div>
           <button id="liveRefresh" class="select" style="cursor:pointer">↻ Refresh</button>
         </div>
+        <div id="monitorCard"></div>
         <div id="liveBody"><div class="loading">Loading live paper account…</div></div>
       </section>
 

@@ -963,6 +963,9 @@ def forward_test(start=FORWARD_START):
             combos += [(sid, spec, f"{a}/{b}") for a, b in MATRIX_PAIRS]  # liquid only
         else:
             combos += [(sid, spec, asset) for asset in MATRIX_ASSETS]
+    # drop combos that lost in BOTH backtest and forward test (prune_combos.py)
+    from quant.research.strategy_library import is_pruned
+    combos = [c for c in combos if not is_pruned(c[0], c[2])]
     rows = []
     for sid, spec, asset in combos:
         try:
@@ -1045,7 +1048,11 @@ def strategy_matrix():
                   for k, v in STRATEGIES.items() if v.get("mode") == "pairs"]
     strat_meta = single + pairs_meta           # all columns
 
+    from quant.research.strategy_library import is_pruned
+
     def _cell(sid, asset):
+        if is_pruned(sid, asset):          # lost in both backtest and forward
+            return None
         try:
             r = run_strategy(sid, asset, bars=MATRIX_BARS)
             if "error" in r:
@@ -1080,58 +1087,43 @@ def strategy_matrix():
 
 def leaderboard(top_n=20):
     """Two ranked tables of the best strategy+asset combinations:
-      - long_term : full-history performance, ranked by CAGR x DSR (profit
-        weighted by robustness, so overfit high-CAGR cells don't top it).
-        Drawn from the Strategy Matrix plus the portfolio composites.
+      - long_term : out-of-sample performance, ranked by Forward Sharpe.
+        Drawn from the Forward Test plus the portfolio composites.
       - short_term: recent out-of-sample performance since the forward tracking
         start, ranked by forward return. Drawn from the Forward Test.
     Cached."""
     if "leaderboard" in _CACHE:
         return _CACHE["leaderboard"]
-    from quant.research.strategy_library import (
-        STRATEGIES, run_strategy, COMPOSITE_ASSET)
 
-    def _finite(*vals):
-        return all(v is not None and isinstance(v, (int, float))
-                   and math.isfinite(v) for v in vals)
-
-    mat = strategy_matrix()
-    names = {s["id"]: s["name"] for s in mat["strategies"]}
-    rows = []
-    for row in mat["rows"]:
-        for sid, c in row["cells"].items():
-            if not c or not _finite(c.get("dsr"), c.get("sharpe"), c.get("cagr")):
-                continue
-            rows.append({"strategy": names.get(sid, sid), "strategy_id": sid,
-                         "asset": row["asset"], "cagr": c.get("cagr"),
-                         "total_return": c.get("total_return"), "sharpe": c.get("sharpe"),
-                         "sortino": c.get("sortino"), "dsr": c.get("dsr"),
-                         "verdict": c.get("verdict")})
-    # add the portfolio composites (not in the per-asset grid)
-    for sid, spec in STRATEGIES.items():
-        if spec.get("mode") != "composite":
-            continue
-        try:
-            r = run_strategy(sid, COMPOSITE_ASSET)
-        except Exception:
-            continue
-        if "error" in r:
-            continue
-        m = r["metrics"]
-        rows.append({"strategy": spec["name"], "strategy_id": sid,
-                     "asset": COMPOSITE_ASSET,
-                     "cagr": round(m.get("cagr", 0) * 100, 1),
-                     "total_return": round(m.get("total_return", 0) * 100, 1),
-                     "sharpe": round(m.get("sharpe", 0), 2),
-                     "sortino": round(m.get("sortino", 0), 2),
-                     "dsr": r.get("dsr"), "verdict": r.get("dsr_verdict")})
-    for x in rows:
-        # profit weighted by robustness; DSR clipped at 0 so negatives don't flip sign
-        x["score"] = round((x["cagr"] or 0) * max(0.0, x["dsr"] or 0), 1)
-    long_term = sorted(rows, key=lambda x: -(x["score"] or -1e9))[:top_n]
-
+    # 1. Single-asset forward test
     fwd = forward_test()
-    fwd_rows = [r for r in fwd.get("rows", []) if r.get("return") is not None]
+    fwd_rows = fwd.get("rows", [])
+
+    # 2. Composite forward track
+    comp_fwd = composite_forward_track()
+    comp_rows = comp_fwd.get("rows", [])
+
+    # Build long_term list (Single + Composite)
+    rows = []
+    for r in fwd_rows:
+        rows.append({
+            "strategy": r["strategy"], "strategy_id": r["strategy_id"],
+            "asset": r["asset"], "total_return": r["return"],
+            "sharpe": r["sharpe"], "sortino": r["sortino"],
+            "max_dd": r["max_dd"], "days": r["days"]
+        })
+    for r in comp_rows:
+        rows.append({
+            "strategy": r["name"], "strategy_id": r["id"],
+            "asset": "Portfolio", "total_return": r["return"],
+            "sharpe": r["sharpe"], "sortino": r["sortino"],
+            "max_dd": r["max_dd"], "days": r["days"]
+        })
+
+    # Rank long_term by Sharpe (Descending)
+    long_term = sorted(rows, key=lambda x: -(x["sharpe"] if x["sharpe"] is not None else -1e9))[:top_n]
+
+    # Rank short_term by Return (Descending)
     short_term = sorted(fwd_rows, key=lambda r: -(r["return"] if r["return"] is not None else -1e9))[:top_n]
 
     out = {"long_term": long_term, "short_term": short_term,
