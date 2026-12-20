@@ -54,6 +54,8 @@ def _trend_weights(bars=1500):
                        for lb in (63, 126, 252) if len(close) > lb])
         vol = r.iloc[-63:].std()
         lev = min(5.0, 0.01 / vol) if vol > 0 else 0.0
+        if s in no_short_list():
+            sig = max(sig, 0.0)
         w[s] = sig * lev / n
     return w
 
@@ -105,16 +107,35 @@ SLEEVE_WEIGHTS = {"trend": _trend_weights, "rp": _rp_weights,
 
 
 # ---------------- each sleeve: return history ----------------
-def sleeve_streams(bars=6000) -> pd.DataFrame:
-    # each pair contributes from its own start date (GEF-B only trades from 2021)
-    legs = [wt * dual_pair_return(a, b, c, bars) for a, b, c, wt in LIVE_PAIRS]
-    pairs = pd.concat(legs, axis=1).fillna(0.0).sum(axis=1)
-    df = pd.DataFrame({
-        "trend": diversified_trend(bars=bars)[0],
-        "rp": risk_parity(bars=bars)[0],
-        "voltech": volatility_managed_basket(bars=bars)[0],
-        "pairs": pairs,
-    })
+def no_short_list() -> frozenset:
+    """ETFs the broker would not lend at freeze time (quant/research/shortlist.json)."""
+    import json
+    from pathlib import Path
+    f = Path(__file__).with_name("shortlist.json")
+    if f.exists():
+        return frozenset(json.loads(f.read_text()).get("not_shortable", []))
+    return frozenset()
+
+
+def sleeve_streams(bars=6000, cost_mult=1.0, no_short=None) -> pd.DataFrame:
+    """Daily returns of each sleeve, net of trading costs x cost_mult, borrow
+    fees, leverage financing, and with no shorts in names the broker won't lend."""
+    from . import composites as C
+    no_short = no_short_list() if no_short is None else frozenset(no_short)
+    base = C.COST
+    C.COST = base * cost_mult
+    try:
+        # each pair contributes from its own start date (GEF-B only trades from 2021)
+        legs = [wt * dual_pair_return(a, b, c * cost_mult, bars) for a, b, c, wt in LIVE_PAIRS]
+        pairs = pd.concat(legs, axis=1).fillna(0.0).sum(axis=1)
+        df = pd.DataFrame({
+            "trend": diversified_trend(bars=bars, no_short=no_short)[0],
+            "rp": risk_parity(bars=bars)[0],
+            "voltech": volatility_managed_basket(bars=bars)[0],
+            "pairs": pairs,
+        })
+    finally:
+        C.COST = base
     return df.loc[df[["trend", "rp", "voltech"]].dropna().index].fillna(0.0)
 
 

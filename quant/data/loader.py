@@ -90,33 +90,41 @@ def load_ohlcv(instrument: str, timeframe: str = "1d", bars: int = 2000,
 
     yh = to_yahoo(instrument)
     _CACHE_DIR.mkdir(exist_ok=True)
-    cache = _CACHE_DIR / f"{yh.replace('=','_').replace('^','idx_').replace('!','')}_{timeframe}.parquet"
+    # "_tr" = total-return cache (Yahoo, dividends reinvested). Older caches mixed
+    # LSE price-only bars with Yahoo bars and are deliberately ignored.
+    cache = _CACHE_DIR / f"{yh.replace('=','_').replace('^','idx_').replace('!','')}_{timeframe}_tr.parquet"
 
     if use_cache and cache.exists() and (time.time() - cache.stat().st_mtime) < _CACHE_TTL_SECONDS:
         df = pd.read_parquet(cache)
     else:
         df = None
-        # PRIMARY: London Strategic Edge databank (clean, split-adjusted, deep
-        # history). Falls through to Yahoo when LSE lacks the symbol.
+        # PRIMARY: Yahoo Finance with auto_adjust=True, i.e. TOTAL RETURN
+        # (dividends reinvested) and the full history (SPY from 1993).
+        # The LSE databank was primary until 2026-12-20, but its closes are
+        # price-only (no dividends: HYG 2017-2026 showed -13% vs +49% real) and
+        # start in Dec 2016, so it is now only the fallback.
         try:
-            from quant.data.lse import load as _lse_load
-            df = _lse_load(instrument, timeframe=timeframe, bars=bars)
-        except Exception:
-            df = None
-        if df is None or len(df) == 0:
-            # FALLBACK: Yahoo Finance.
             period = "max" if bars > 1250 else "5y"
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 raw = yf.download(yh, period=period, interval=timeframe,
                                   progress=False, auto_adjust=True)
-            if raw is None or len(raw) == 0:
-                raise RuntimeError(f"no data for {instrument} ({yh})")
-            # Flatten possible multi-index columns from yfinance.
-            if isinstance(raw.columns, pd.MultiIndex):
-                raw.columns = raw.columns.get_level_values(0)
-            df = raw.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]]
-            df.index.name = "date"
+            if raw is not None and len(raw):
+                if isinstance(raw.columns, pd.MultiIndex):
+                    raw.columns = raw.columns.get_level_values(0)
+                df = raw.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]]
+                df.index.name = "date"
+        except Exception:
+            df = None
+        if df is None or len(df) == 0:
+            # FALLBACK: London Strategic Edge (price-only, from Dec 2016).
+            try:
+                from quant.data.lse import load as _lse_load
+                df = _lse_load(instrument, timeframe=timeframe, bars=bars)
+            except Exception:
+                df = None
+        if df is None or len(df) == 0:
+            raise RuntimeError(f"no data for {instrument} ({yh})")
         try:
             df.to_parquet(cache)
         except Exception:

@@ -1,0 +1,23 @@
+{
+ "frozen_on": "2026-12-20",
+ "code_hash": "400a4d79ec27ba52",
+ "members": {
+  "fund_allocator": "the live fund (alpaca/fund.py on MAIN)",
+  "trend": "diversified trend sleeve",
+  "rp": "risk parity sleeve",
+  "voltech": "vol-managed tech sleeve",
+  "pairs": "GOOGL/GOOG + GEF/GEF-B"
+ },
+ "not_shortable": [
+  "FXE",
+  "GEF-B",
+  "GEF.B"
+ ],
+ "rules": {
+  "review_after_trading_days": 126,
+  "fail_if_max_dd_worse_than": -0.12,
+  "fail_if_sharpe_below": 0.0,
+  "fail_if_vol_above": 0.12,
+  "meaning": "Judged only on days after frozen_on. If the fund fails any rule at review, it is pulled from live trading. No retuning: a changed code_hash voids the lockbox and restarts the clock."
+ }
+}

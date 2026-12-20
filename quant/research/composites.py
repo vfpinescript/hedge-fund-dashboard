@@ -85,8 +85,12 @@ def _vol_scale(ret, vol_win=63, target_daily=0.01):
     return w
 
 
+BORROW_ANNUAL = 0.005   # fee to borrow an ETF for shorting (general collateral)
+
+
 def diversified_trend(symbols=TREND_BASKET, lookbacks=(63, 126, 252), hold=21,
-                      bars=BARS):
+                      bars=BARS, borrow_annual=BORROW_ANNUAL, finance=True,
+                      no_short=frozenset()):
     """Managed-futures trend: average the trend sign over several lookbacks
     (standard CTA practice, reduces single-horizon timing luck) per asset,
     vol-scale each leg to equal risk, average into one portfolio stream. Net of
@@ -94,21 +98,30 @@ def diversified_trend(symbols=TREND_BASKET, lookbacks=(63, 126, 252), hold=21,
     panel = _load_panel(symbols, bars)
     if panel.empty:
         return None, None
-    legs = []
+    legs, longs = [], []
     for s in panel.columns:
         r = panel[s].dropna()
         close = (1 + r).cumprod()
         sig = sum(np.sign(close / close.shift(lb) - 1.0) for lb in lookbacks) / len(lookbacks)
+        if s in no_short:                                       # broker won't lend it
+            sig = sig.clip(lower=0.0)
         reb = pd.Series(np.nan, index=r.index)
         reb.iloc[::hold] = sig.iloc[::hold]
         pos = reb.ffill()
         w = _vol_scale(r)
         lev = (pos * w).shift(1)                                # trade next bar
         turn = (pos * w).diff().abs().fillna(0.0)
-        leg = lev * r - turn * COST
+        borrow = (-lev).clip(lower=0.0) * borrow_annual / 252   # stock-loan fee on shorts
+        leg = lev * r - turn * COST - borrow
         legs.append(leg)
+        longs.append(lev.clip(lower=0.0))
     book = pd.concat(legs, axis=1, sort=True)
-    strat = book.mean(axis=1).dropna()                         # equal-weight legs
+    strat = book.mean(axis=1)                                   # equal-weight legs
+    if finance:                                                 # interest on longs above 1x equity
+        long_expo = pd.concat(longs, axis=1, sort=True).sum(axis=1) / book.shape[1]
+        rf = _riskfree_daily(strat.index)
+        strat = strat - (long_expo.reindex(strat.index) - 1.0).clip(lower=0.0) * rf
+    strat = strat.dropna()
     return strat, _spy_bench(strat.index)
 
 
