@@ -42,17 +42,14 @@ async function loadLeaderboard(){
   if(d && d.computing){ body.innerHTML=`<div class="loading">Building the leaderboard (first load computes it, then it caches)… auto-refreshing.</div>`; setTimeout(loadLeaderboard,8000); return; }
   if(d.error){ body.innerHTML=`<div class="loading">${d.error}</div>`; return; }
   const col=v=>v==null?"":v>=0?"var(--pos)":"var(--neg)";
-  const vc=v=>v==="robust"?"var(--pos)":v==="inconclusive"?"var(--warn)":"var(--neg)";
-  const dpct=v=>v==null?"–":(v*100).toFixed(1)+"%";
   const lt=d.long_term.map((x,i)=>`<tr class="lb-row" data-strat="${x.strategy_id}" data-asset="${x.asset}" style="cursor:pointer">
      <td class="cell num muted">${i+1}</td>
      <td class="rowhead" style="min-width:250px">${x.strategy} · <b>${x.asset}</b></td>
-     <td class="cell num" style="color:${col(x.cagr)}">${x.cagr}%</td>
+     <td class="cell num" style="color:${col(x.total_return)}">${x.total_return}%</td>
      <td class="cell num" style="color:${col(x.sharpe)}">${x.sharpe}</td>
      <td class="cell num">${x.sortino}</td>
-     <td class="cell num" style="color:${vc(x.verdict)}">${dpct(x.dsr)}</td>
-     <td class="cell" style="color:${vc(x.verdict)};font-size:11px">${x.verdict}</td>
-     <td class="cell num" style="color:var(--gold)">${x.score}</td></tr>`).join("");
+     <td class="cell num" style="color:var(--neg)">${x.max_dd}%</td>
+     <td class="cell num muted">${x.days}</td></tr>`).join("");
   const st=d.short_term.map((x,i)=>`<tr class="lb-row" data-strat="${x.strategy_id}" data-asset="${x.asset}" style="cursor:pointer">
      <td class="cell num muted">${i+1}</td>
      <td class="rowhead" style="min-width:250px">${x.strategy} · <b>${x.asset}</b></td>
@@ -64,9 +61,9 @@ async function loadLeaderboard(){
   body.innerHTML=`
    <div class="card" style="margin-bottom:18px">
      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap"><h3>Long-Term Profits · Top 20</h3>
-       <span class="muted" style="font-size:12px">Full-history backtest · ranked by CAGR × DSR (profit × robustness) · <span style="color:var(--warn)">IN-SAMPLE</span></span></div>
+       <span class="muted" style="font-size:12px">Forward test · ranked by Forward Sharpe (consistency) · <span style="color:var(--pos)">REAL</span></span></div>
      <div class="matrix-wrap"><table class="mtx" style="font-size:12.5px"><thead><tr>
-       <th class="rowhead corner">#</th><th class="rowhead">Strategy · Asset</th><th>CAGR</th><th>Sharpe</th><th>Sortino</th><th>DSR</th><th>Verdict</th><th>Score</th></tr></thead><tbody>${lt}</tbody></table></div>
+       <th class="rowhead corner">#</th><th class="rowhead">Strategy · Asset</th><th>Return</th><th>Sharpe</th><th>Sortino</th><th>Max DD</th><th>Days</th></tr></thead><tbody>${lt}</tbody></table></div>
    </div>
    <div class="card">
      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap"><h3>Short-Term Profits · Top 20</h3>
@@ -75,7 +72,8 @@ async function loadLeaderboard(){
        <th class="rowhead corner">#</th><th class="rowhead">Strategy · Asset</th><th>Return</th><th>Sharpe</th><th>Sortino</th><th>Max DD</th><th>Days</th></tr></thead><tbody>${st}</tbody></table></div>
    </div>`;
   body.querySelectorAll("tr.lb-row").forEach(tr=>tr.onclick=()=>{
-    if(tr.dataset.asset && tr.dataset.asset!=="undefined" && typeof openStrategy==="function") openStrategy(tr.dataset.strat, tr.dataset.asset);
+    // open the forward-test chart popup, same as the Forward Test page
+    if(tr.dataset.asset && tr.dataset.asset!=="undefined") openForwardChart(tr.dataset.strat, tr.dataset.asset);
   });
 }
 
@@ -88,7 +86,7 @@ const METRICS = [
   ["risk_reward","Risk–Reward Ratio","num",""],["max_win_streak","Max Win Streak","int",""],
   ["time_in_dd","Time in DD","pct",""],["max_loss_streak","Max Losing Streak","int",""],
 ];
-let ASSET_GROUPS={}, PAIR_GROUPS={}, COMPOSITE_GROUPS={}, STRAT_MODE={}, CUR_STRAT="reversal_7", CUR_ASSET=null;
+let ASSET_GROUPS={}, PAIR_GROUPS={}, COMPOSITE_GROUPS={}, PRUNED={}, STRAT_MODE={}, CUR_STRAT="reversal_7", CUR_ASSET=null;
 
 async function loadStrategies(){
   const lib = await (await fetch("/api/strategy_library")).json();
@@ -99,6 +97,7 @@ async function loadStrategies(){
   ASSET_GROUPS=lib.instrument_groups;
   PAIR_GROUPS=lib.pair_instruments||{};
   COMPOSITE_GROUPS=lib.composite_instruments||{};
+  PRUNED=lib.pruned||{};
   picker.onchange=()=>{ CUR_STRAT=picker.value; renderAssetList(); };
   renderAssetList();
 }
@@ -109,7 +108,11 @@ function renderAssetList(){
   const groups = mode==="pairs" ? PAIR_GROUPS : mode==="composite" ? COMPOSITE_GROUPS : ASSET_GROUPS;
   const list=document.getElementById("stratList");
   let html="";
-  for(const [g,syms] of Object.entries(groups)){
+  // hide assets this strategy lost on in BOTH backtest and forward test
+  const pruned=new Set(PRUNED[CUR_STRAT]||[]);
+  for(const [g,all] of Object.entries(groups)){
+    const syms=all.filter(x=>!pruned.has(x));
+    if(!syms.length) continue;
     html+=`<div class="list-head">${g}</div>`;
     for(const s of syms) html+=`<div class="strat-item" data-asset="${s}"><div class="si-top"><span class="si-name">${s}</span></div></div>`;
   }
@@ -797,7 +800,38 @@ async function loadAnomaly(){
 /* ---------- live paper ---------- */
 document.getElementById("liveRefresh").onclick=()=>loadLive();
 const usd = v => (v==null||isNaN(v)) ? "–" : (v<0?"-$":"$")+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ---------- system health (watchdog report from alpaca/monitor.py) ---------- */
+async function loadMonitor(){
+  const box=document.getElementById("monitorCard"); if(!box) return;
+  let d; try{ d=await (await fetch("/api/monitor")).json(); }catch(e){ return; }
+  const ok=d.status==="OK";
+  const col=ok?"var(--pos)":"var(--neg)";
+  const rows=(d.accounts||[]).map(a=>`<tr>
+     <td class="rowhead">${a.account}</td>
+     <td class="cell num">${a.equity!=null?"$"+Math.round(a.equity).toLocaleString():"–"}</td>
+     <td class="cell num" style="color:${(a.drawdown||0)<-0.05?"var(--neg)":"inherit"}">${a.drawdown!=null?(a.drawdown*100).toFixed(1)+"%":"–"}</td>
+     <td class="cell num" style="color:${(a.drift||0)>0.25?"var(--neg)":"inherit"}">${a.drift!=null?Math.round(a.drift*100)+"%":"–"}</td>
+     <td class="cell muted" style="font-size:11.5px">${a.heartbeat||"–"}</td></tr>`).join("");
+  const alerts=(d.alerts||[]).map(x=>`<li>${x}</li>`).join("");
+  box.innerHTML=`<div class="card" style="margin-bottom:16px;border:1px solid ${col}">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap">
+      <h3 style="margin:0">System Health · <span style="color:${col}">${d.status}</span></h3>
+      <span class="muted" style="font-size:12px">Watchdog run ${d.as_of||"never"}${d.paused?" · rebalancer paused (expected)":""}</span></div>
+    ${d.kill_switch?`<div style="color:var(--neg);font-weight:600;margin:8px 0">KILL SWITCH ON: ${d.kill_switch}. Rebalancers will not trade until it is cleared.</div>`:""}
+    <div class="matrix-wrap"><table class="mtx" style="font-size:12.5px;margin-top:8px"><thead><tr>
+      <th class="rowhead corner">Account</th><th>Equity</th><th>From peak</th><th>Out of sync</th><th>Last rebalancer run</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    ${alerts?`<ul style="margin:10px 0 0 18px;font-size:12.5px;color:var(--neg)">${alerts}</ul>`:""}
+    ${d.execution&&d.execution.n?`<div class="muted" style="font-size:12px;margin-top:10px">
+      Execution: last ${d.execution.n} fills cost <b style="color:${d.execution.avg_cost_vs_close_bps>d.execution.assumed_bps?"var(--neg)":"var(--pos)"}">${d.execution.avg_cost_vs_close_bps} bps</b>
+      vs the closing price, against ${d.execution.assumed_bps} bps assumed in backtests
+      ($${(d.execution.notional||0).toLocaleString()} traded). Routes: ${Object.entries(d.execution.by_route||{}).map(([k,v])=>`${k} ${v.n} fills, ${v.avg_cost_bps} bps`).join(" · ")}.</div>`:""}
+  </div>`;
+}
+
 async function loadLive(){
+  loadMonitor();
   const body=document.getElementById("liveBody");
   body.innerHTML=`<div class="loading">Reading the live Alpaca paper account…</div>`;
   let d;

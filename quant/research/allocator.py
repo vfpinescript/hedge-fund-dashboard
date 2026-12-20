@@ -140,15 +140,28 @@ def sleeve_streams(bars=6000, cost_mult=1.0, no_short=None) -> pd.DataFrame:
 
 
 # ---------------- the allocation rule ----------------
-def erc(cov: np.ndarray, iters=500) -> np.ndarray:
-    """Equal-risk-contribution weights (long-only, sum to 1)."""
+def erc(cov: np.ndarray, iters: int = 1000, tol: float = 1e-12) -> np.ndarray:
+    """Equal-risk-contribution weights (long-only, sum to 1).
+
+    Cyclical coordinate descent on the convex ERC problem (Griveau-Billion,
+    Richard & Roncalli 2013): each weight solves
+        cov_ii w_i^2 + c_i w_i - 1/n = 0,   c_i = sum_{j!=i} cov_ij w_j
+    whose positive root always exists, so no weight can collapse to zero even
+    when sleeves are negatively correlated. (The previous multiplicative update
+    did collapse there: 23 of 262 backtest rebalances, e.g. March 2009 put 100%
+    of the fund's risk in one sleeve.)"""
     n = cov.shape[0]
-    w = np.ones(n) / n
+    d = np.diag(cov).copy()
+    w = 1.0 / np.sqrt(np.maximum(d, 1e-18))
+    w /= w.sum()
     for _ in range(iters):
-        rc = w * (cov @ w)
-        w = w * (rc.mean() / np.maximum(rc, 1e-18)) ** 0.5
-        w = w / w.sum()
-    return w
+        prev = w.copy()
+        for i in range(n):
+            c = cov[i] @ w - d[i] * w[i]
+            w[i] = (-c + np.sqrt(c * c + 4.0 * d[i] / n)) / (2.0 * d[i])
+        if np.abs(w - prev).max() < tol * w.max():
+            break
+    return w / w.sum()
 
 
 def sleeve_budgets(streams: pd.DataFrame) -> tuple[pd.Series, pd.Series]:

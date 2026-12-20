@@ -24,9 +24,14 @@ from alpaca.client import Alpaca
 from alpaca.guard import heartbeat, trading_halted
 
 DRY_RUN = os.environ.get("DRY_RUN", "1") == "1"
-KEY_ENV = os.environ.get("FUND_KEY_ENV", "ALPACA_API_KEY_ID")
-SECRET_ENV = os.environ.get("FUND_SECRET_ENV", "ALPACA_API_SECRET_KEY")
-MIN_TRADE_DOLLARS = float(os.environ.get("FUND_MIN_TRADE", "100"))
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+from settings import setting  # noqa: E402
+
+KEY_ENV = setting("fund", "key_env", env="FUND_KEY_ENV", default="ALPACA_API_KEY_ID")
+SECRET_ENV = setting("fund", "secret_env", env="FUND_SECRET_ENV", default="ALPACA_API_SECRET_KEY")
+MIN_TRADE_DOLLARS = float(setting("fund", "min_trade_dollars", env="FUND_MIN_TRADE", default=100))
 
 
 def account() -> Alpaca:

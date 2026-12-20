@@ -31,9 +31,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from alpaca.client import Alpaca
 from alpaca import guard
 
-DD_WARN = float(os.environ.get("DD_WARN", "0.05"))
-DRIFT_WARN = float(os.environ.get("DRIFT_WARN", "0.25"))
-STALE_HOURS = float(os.environ.get("STALE_HOURS", "72"))
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
+from settings import setting  # noqa: E402
+
+DD_WARN = float(setting("risk", "dd_warn", env="DD_WARN", default=0.05))
+DRIFT_WARN = float(setting("monitor", "drift_warn", env="DRIFT_WARN", default=0.25))
+STALE_HOURS = float(setting("monitor", "stale_hours", env="STALE_HOURS", default=72))
 PAUSED = os.environ.get("REBALANCER_PAUSED", "0") == "1"
 STATUS_FILE = guard.STATE / "monitor_status.json"
 
