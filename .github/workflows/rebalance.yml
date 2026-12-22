@@ -1,7 +1,7 @@
 name: Rebalance paper accounts
 
-# Replaces the Railway cron (trial expired). Rebalances all three Alpaca paper
-# accounts on a schedule, in the cloud, for free.
+# Replaces the Railway cron (trial expired). Rebalances the fund book on the
+# MAIN Alpaca paper account on a schedule, in the cloud, for free.
 #
 # SAFETY: trades are placed only when DRY_RUN=0. It stays at "1" (preview only)
 # until you set a repository variable DRY_RUN=0 (Settings -> Secrets and
@@ -9,15 +9,10 @@ name: Rebalance paper accounts
 # button, so you can preview the planned orders in the logs before going live.
 
 on:
-  # ====================================================================
-  # PAUSED (2026-11-03). The scheduled auto-runs are disabled after the
-  # crypto selloff drawdown. The workflow now runs ONLY when triggered
-  # manually (workflow_dispatch). To resume the automation, uncomment the
-  # two `cron` lines below and push.
-  # ====================================================================
-  # schedule:
-  #   - cron: "0 15 * * 1-5"    # 15:00 UTC, mid US session
-  #   - cron: "15 19 * * 1-5"   # 19:15 UTC: 14:15 ET (winter) / 15:15 ET (summer), before the 15:50 ET closing-auction cutoff
+  # Resumed 2026-12-22: the fund book trades MAIN only (accounts flattened first).
+  schedule:
+    - cron: "0 15 * * 1-5"    # 15:00 UTC, mid US session
+    - cron: "15 19 * * 1-5"   # 19:15 UTC: 14:15 ET (winter) / 15:15 ET (summer), before the 15:50 ET closing-auction cutoff
   workflow_dispatch:
     inputs:
       dry_run:
