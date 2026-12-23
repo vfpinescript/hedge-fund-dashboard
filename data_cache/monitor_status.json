@@ -1,0 +1,111 @@
+{
+ "as_of": "2026-12-23T01:32:43+00:00",
+ "kill_switch": null,
+ "paused": true,
+ "accounts": [
+  {
+   "account": "MAIN",
+   "issues": [
+    "drawdown -12.4% from peak $50,000",
+    "out of sync with its strategy: 149% of equity would need to trade"
+   ],
+   "equity": 43792.55,
+   "peak": 50000.0,
+   "drawdown": -0.1241,
+   "drift": 1.489,
+   "pending_trades": [
+    "sell DBA $1,023",
+    "buy DBC $3,473",
+    "sell EEM $283",
+    "sell EFA $595",
+    "sell EWJ $358",
+    "sell FXI $1,714",
+    "sell FXY $5,893",
+    "buy GLD $776"
+   ],
+   "heartbeat": "never recorded"
+  },
+  {
+   "account": "ALPACA2",
+   "issues": [
+    "account check failed: ALPACA2_KEY_ID / ALPACA2_SECRET not set in .env"
+   ],
+   "heartbeat": "retired (should be empty)"
+  },
+  {
+   "account": "ALPACA3",
+   "issues": [
+    "account check failed: ALPACA3_KEY_ID / ALPACA3_SECRET not set in .env"
+   ],
+   "heartbeat": "retired (should be empty)"
+  }
+ ],
+ "alerts": [
+  "MAIN: drawdown -12.4% from peak $50,000",
+  "MAIN: out of sync with its strategy: 149% of equity would need to trade",
+  "ALPACA2: account check failed: ALPACA2_KEY_ID / ALPACA2_SECRET not set in .env",
+  "ALPACA3: account check failed: ALPACA3_KEY_ID / ALPACA3_SECRET not set in .env"
+ ],
+ "execution": {
+  "n": 40,
+  "notional": 199354,
+  "assumed_bps": 5.0,
+  "avg_cost_vs_close_bps": -3.2,
+  "avg_cost_vs_decision_bps": null,
+  "by_route": {
+   "market (day)": {
+    "n": 40,
+    "notional": 199354,
+    "avg_cost_bps": -3.2
+   }
+  },
+  "worst": [
+   {
+    "account": "ALPACA3",
+    "symbol": "IWM",
+    "side": "sell",
+    "filled_at": "2026-10-08T15:02:22.192026Z",
+    "fill": 275.132,
+    "close": 277.505,
+    "cost_vs_close_bps": 85.51
+   },
+   {
+    "account": "ALPACA2",
+    "symbol": "QQQ",
+    "side": "sell",
+    "filled_at": "2026-10-07T15:01:24.346096Z",
+    "fill": 753.946,
+    "close": 757.74,
+    "cost_vs_close_bps": 50.07
+   },
+   {
+    "account": "ALPACA2",
+    "symbol": "SPY",
+    "side": "sell",
+    "filled_at": "2026-10-07T15:01:24.141168Z",
+    "fill": 774.002,
+    "close": 777.15,
+    "cost_vs_close_bps": 40.51
+   },
+   {
+    "account": "ALPACA3",
+    "symbol": "DIA",
+    "side": "sell",
+    "filled_at": "2026-10-07T15:01:29.021005Z",
+    "fill": 508.986,
+    "close": 510.99,
+    "cost_vs_close_bps": 39.22
+   },
+   {
+    "account": "MAIN",
+    "symbol": "FXA",
+    "side": "sell",
+    "filled_at": "2026-10-07T15:01:23.802672Z",
+    "fill": 68.84,
+    "close": 69.08,
+    "cost_vs_close_bps": 34.74
+   }
+  ]
+ },
+ "status": "ALERT"
+}
