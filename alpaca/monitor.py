@@ -91,6 +91,11 @@ def check() -> dict:
               "accounts": [], "alerts": []}
     for name, k, s, desk in ACCOUNTS:
         row = {"account": name, "issues": []}
+        if desk is None and not (os.getenv(k) and os.getenv(s)):
+            # retired account whose keys are not configured here (e.g. GitHub): nothing to watch
+            row["heartbeat"] = "retired, not checked (no keys configured)"
+            report["accounts"].append(row)
+            continue
         try:
             a = Alpaca(key_env=k, secret_env=s)
             cur, peak, dd = guard.drawdown_from_peak(a)
