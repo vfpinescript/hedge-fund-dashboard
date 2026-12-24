@@ -1,62 +1,68 @@
 {
- "as_of": "2026-12-23T01:32:43+00:00",
+ "as_of": "2026-12-24T01:38:42+00:00",
  "kill_switch": null,
- "paused": true,
+ "paused": false,
  "accounts": [
   {
    "account": "MAIN",
    "issues": [
     "drawdown -12.4% from peak $50,000",
-    "out of sync with its strategy: 149% of equity would need to trade"
+    "out of sync with its strategy: 112% of equity would need to trade",
+    "rebalancer has never logged a run"
    ],
-   "equity": 43792.55,
+   "equity": 43794.67,
    "peak": 50000.0,
    "drawdown": -0.1241,
-   "drift": 1.489,
+   "drift": 1.124,
    "pending_trades": [
-    "sell DBA $1,023",
-    "buy DBC $3,473",
-    "sell EEM $283",
-    "sell EFA $595",
-    "sell EWJ $358",
-    "sell FXI $1,714",
-    "sell FXY $5,893",
-    "buy GLD $776"
+    "sell DBA $1,085",
+    "buy DBC $3,471",
+    "sell EEM $342",
+    "sell EWJ $359",
+    "sell FXI $1,833",
+    "sell FXY $6,338",
+    "buy GLD $549",
+    "sell HYG $2,971"
    ],
    "heartbeat": "never recorded"
   },
   {
    "account": "ALPACA2",
-   "issues": [
-    "account check failed: ALPACA2_KEY_ID / ALPACA2_SECRET not set in .env"
-   ],
-   "heartbeat": "retired (should be empty)"
+   "issues": [],
+   "heartbeat": "retired, not checked (no keys configured)"
   },
   {
    "account": "ALPACA3",
-   "issues": [
-    "account check failed: ALPACA3_KEY_ID / ALPACA3_SECRET not set in .env"
-   ],
-   "heartbeat": "retired (should be empty)"
+   "issues": [],
+   "heartbeat": "retired, not checked (no keys configured)"
   }
  ],
  "alerts": [
   "MAIN: drawdown -12.4% from peak $50,000",
-  "MAIN: out of sync with its strategy: 149% of equity would need to trade",
-  "ALPACA2: account check failed: ALPACA2_KEY_ID / ALPACA2_SECRET not set in .env",
-  "ALPACA3: account check failed: ALPACA3_KEY_ID / ALPACA3_SECRET not set in .env"
+  "MAIN: out of sync with its strategy: 112% of equity would need to trade",
+  "MAIN: rebalancer has never logged a run"
  ],
  "execution": {
   "n": 40,
-  "notional": 199354,
+  "notional": 133783,
   "assumed_bps": 5.0,
-  "avg_cost_vs_close_bps": -3.2,
+  "avg_cost_vs_close_bps": -6.3,
   "avg_cost_vs_decision_bps": null,
   "by_route": {
    "market (day)": {
-    "n": 40,
-    "notional": 199354,
-    "avg_cost_bps": -3.2
+    "n": 27,
+    "notional": 128814,
+    "avg_cost_bps": -6.1
+   },
+   "closing auction": {
+    "n": 5,
+    "notional": 2825,
+    "avg_cost_bps": 0.5
+   },
+   "limit (day)": {
+    "n": 8,
+    "notional": 2144,
+    "avg_cost_bps": -31.5
    }
   },
   "worst": [
