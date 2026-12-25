@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-24T01:38:42+00:00",
+ "as_of": "2026-12-25T01:30:32+00:00",
  "kill_switch": null,
  "paused": false,
  "accounts": [
@@ -7,22 +7,22 @@
    "account": "MAIN",
    "issues": [
     "drawdown -12.4% from peak $50,000",
-    "out of sync with its strategy: 112% of equity would need to trade",
+    "out of sync with its strategy: 111% of equity would need to trade",
     "rebalancer has never logged a run"
    ],
-   "equity": 43794.67,
+   "equity": 43793.67,
    "peak": 50000.0,
    "drawdown": -0.1241,
-   "drift": 1.124,
+   "drift": 1.11,
    "pending_trades": [
-    "sell DBA $1,085",
-    "buy DBC $3,471",
-    "sell EEM $342",
+    "sell DBA $902",
+    "buy DBC $3,479",
+    "sell EEM $286",
     "sell EWJ $359",
-    "sell FXI $1,833",
-    "sell FXY $6,338",
-    "buy GLD $549",
-    "sell HYG $2,971"
+    "sell FXI $508",
+    "sell FXY $5,433",
+    "buy GLD $791",
+    "sell HYG $2,520"
    ],
    "heartbeat": "never recorded"
   },
@@ -39,7 +39,7 @@
  ],
  "alerts": [
   "MAIN: drawdown -12.4% from peak $50,000",
-  "MAIN: out of sync with its strategy: 112% of equity would need to trade",
+  "MAIN: out of sync with its strategy: 111% of equity would need to trade",
   "MAIN: rebalancer has never logged a run"
  ],
  "execution": {
