@@ -30,6 +30,9 @@ _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))
 from settings import setting  # noqa: E402
 
 DD_KILL = float(setting("risk", "dd_kill", env="DD_KILL", default=0.15))
+# drawdowns are measured from the highest equity ON OR AFTER this date (the
+# fund's go-live), so losses of the retired strategies do not count against it
+DD_SINCE = str(setting("risk", "dd_since", env="DD_SINCE", default="") or "")
 
 
 def _now() -> str:
@@ -68,9 +71,15 @@ def kill_switch_reason() -> str | None:
 
 
 def drawdown_from_peak(a) -> tuple[float, float, float]:
-    """(current equity, peak equity over the last year, drawdown fraction <= 0)."""
+    """(current equity, peak equity since DD_SINCE (else the last year), drawdown <= 0)."""
     h = a.portfolio_history(period="1A", timeframe="1D")
-    eq = [e for e in (h.get("equity") or []) if e]
+    eq_all = h.get("equity") or []
+    ts = h.get("timestamp") or []
+    if DD_SINCE and len(ts) == len(eq_all):
+        from datetime import datetime, timezone
+        start = datetime.fromisoformat(DD_SINCE).replace(tzinfo=timezone.utc).timestamp()
+        eq_all = [e for e, t in zip(eq_all, ts) if t >= start]
+    eq = [e for e in eq_all if e]
     cur = float(a.account().get("equity", 0))
     peak = max(eq + [cur]) if eq else cur
     return cur, peak, (cur / peak - 1.0) if peak else 0.0

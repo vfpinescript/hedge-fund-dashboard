@@ -39,3 +39,17 @@ def test_heartbeat_records_runs(state):
     hb = json.loads((state / "heartbeat.json").read_text())
     assert hb["fund"]["status"] == "ok" and hb["fund"]["n_order_errors"] == 1
     assert hb["other"]["status"] == "error"
+
+
+def test_drawdown_counts_only_from_dd_since(fake, monkeypatch):
+    from datetime import datetime, timezone
+    day = lambda d: datetime(2026, 12, d, tzinfo=timezone.utc).timestamp()
+    a = fake()
+    a.portfolio_history = lambda **k: {"equity": [50_000, 44_000, 43_800],
+                                       "timestamp": [day(1), day(21), day(22)]}
+    a.account = lambda: {"equity": "43000"}
+    monkeypatch.setattr(guard, "DD_SINCE", "2026-12-22")
+    cur, peak, dd = guard.drawdown_from_peak(a)
+    assert peak == 43_800 and round(dd, 4) == round(43_000 / 43_800 - 1, 4)
+    monkeypatch.setattr(guard, "DD_SINCE", "")
+    assert guard.drawdown_from_peak(a)[1] == 50_000
