@@ -11,8 +11,10 @@ name: Rebalance paper accounts
 on:
   # Resumed 2026-12-22: the fund book trades MAIN only (accounts flattened first).
   schedule:
-    - cron: "0 15 * * 1-5"    # 15:00 UTC, mid US session
-    - cron: "15 19 * * 1-5"   # 19:15 UTC: 14:15 ET (winter) / 15:15 ET (summer), before the 15:50 ET closing-auction cutoff
+    # Off the hour on purpose: GitHub delays top-of-hour schedules the most
+    # (the 15:00 / 19:15 slots started 5 to 6 hours late in Dec 2026).
+    - cron: "37 14 * * 1-5"   # 14:37 UTC = 09:37 ET (winter), just after the open
+    - cron: "07 17 * * 1-5"   # 17:07 UTC = 12:07 ET (winter), midday retry
   workflow_dispatch:
     inputs:
       dry_run:
@@ -75,12 +77,17 @@ jobs:
         run: python scripts/record_forward.py
 
       - name: Commit updated forward track
+        if: always()
         continue-on-error: true
         run: |
           git config user.name  "forward-tracker"
           git config user.email "actions@users.noreply.github.com"
-          git add data_cache/composite_forward_track.json
+          git add data_cache/composite_forward_track.json || true
           git add -f data_cache/heartbeat.json || true
-          git add -f data_cache/orders_sent.jsonl || true
-          git diff --staged --quiet || git commit -m "chore: append composite forward-test track [skip ci]"
-          git push || echo "push skipped (no changes or no permission)"
+          [ -f data_cache/orders_sent.jsonl ] && git add -f data_cache/orders_sent.jsonl || true
+          git status --short
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: append composite forward-test track [skip ci]" || true
+            git pull --rebase --autostash || true
+            git push || echo "push skipped"
+          fi

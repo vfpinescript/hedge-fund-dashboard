@@ -18,7 +18,8 @@ drift_warn = 0.25        # [DRIFT_WARN] alert when this share of equity would ne
 stale_hours = 72         # [STALE_HOURS] alert when the rebalancer has not run for this long
 
 [execution]
-style = "close"          # [EXEC_STYLE] "close" = closing auction, "limit" = marketable limits only
+style = "limit"          # [EXEC_STYLE] "close" = closing auction, "limit" = marketable limits only
+                         # (limit since 2026-12-26: Alpaca paper left 19 of 21 closing-auction orders unfilled on 2026-12-23)
 limit_buffer_bps = 20    # [LIMIT_BUFFER_BPS] how far through the quote a marketable limit goes
 max_slip_bps = 30        # [MAX_SLIP_BPS] a limit is never priced further than this from the mid
 min_limit_dollars = 25   # [MIN_LIMIT_DOLLARS] smaller fractional leftovers are not sent
