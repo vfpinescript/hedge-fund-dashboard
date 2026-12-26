@@ -42,12 +42,21 @@ def test_positions_outside_the_book_are_closed(fake):
     assert _orders(p, "BTCUSD")[0] == {**_orders(p, "BTCUSD")[0], "side": "sell", "qty": 0.5}
 
 
-def test_auction_for_whole_shares_limit_for_fraction(fake):
+def test_auction_for_whole_shares_limit_for_fraction(fake, monkeypatch):
+    monkeypatch.setattr(execution, "STYLE", "close")
     a = fake(prices={"SPY": 100}, quotes={"SPY": {"bid": 99.95, "ask": 100.05}})
     t = execution.build(a, [{"symbol": "SPY", "side": "buy", "qty": 10.5}])
     assert [x["route"] for x in t] == ["closing auction", "marketable limit"]
     assert t[0]["qty"] == 10 and t[0]["tif"] == "cls"
     assert t[1]["limit_price"] == pytest.approx(100.05 * 1.002, abs=0.01)
+
+
+def test_limit_style_sends_everything_as_limits(fake, monkeypatch):
+    monkeypatch.setattr(execution, "STYLE", "limit")
+    a = fake(prices={"SPY": 100}, quotes={"SPY": {"bid": 99.95, "ask": 100.05}})
+    t = execution.build(a, [{"symbol": "SPY", "side": "buy", "qty": 10.5}])
+    assert all(x["route"] == "marketable limit" for x in t)
+    assert sum(x["qty"] for x in t) == pytest.approx(10.5)
 
 
 def test_limit_never_far_from_mid_on_wide_quote(fake):
@@ -58,7 +67,8 @@ def test_limit_never_far_from_mid_on_wide_quote(fake):
     assert sell["limit_price"] >= 100 * 0.997 - 0.01
 
 
-def test_too_late_for_auction_uses_limits(fake):
+def test_too_late_for_auction_uses_limits(fake, monkeypatch):
+    monkeypatch.setattr(execution, "STYLE", "close")
     a = fake(prices={"SPY": 100}, quotes={"SPY": {"bid": 99.95, "ask": 100.05}}, minutes_to_close=5)
     t = execution.build(a, [{"symbol": "SPY", "side": "buy", "qty": 10}])
     assert [x["route"] for x in t] == ["marketable limit"]
