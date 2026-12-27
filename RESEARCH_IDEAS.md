@@ -38,6 +38,16 @@ risk-parity sleeves.
 **Decision point.** After the 126-day forward test, and only if the data cost
 is acceptable.
 
+**Extension: machine learning on the same data (added 2026-12-27).** Once the
+plain value sleeve is tested, try gradient boosting to rank stocks on many
+company figures at once (earnings yield, cash-flow yield, profitability,
+momentum), since cross-sectional ranking is where it has the best research
+record. Rules: only after the simple version has a baseline; walk-forward
+training (never fit on data after the prediction date); every model setting
+tried is added to the DSR trial count; keep it only if it beats the plain
+value ranking after costs. A smaller side idea: k-means on market features to
+label regimes (calm, stressed, trending) as a risk signal, tested the same way.
+
 ## 2. Carried over from earlier discussions
 
 - Drop the pairs sleeve (about 0.2%/yr, eats gross capacity) and re-freeze.
