@@ -1,18 +1,17 @@
 {
- "as_of": "2026-12-26T01:28:08+00:00",
+ "as_of": "2026-12-27T00:58:56+00:00",
  "kill_switch": null,
  "paused": false,
  "accounts": [
   {
    "account": "MAIN",
    "issues": [
-    "drawdown -12.4% from peak $50,000",
     "out of sync with its strategy: 99% of equity would need to trade",
     "rebalancer has never logged a run"
    ],
    "equity": 43796.93,
-   "peak": 50000.0,
-   "drawdown": -0.1241,
+   "peak": 43895.98,
+   "drawdown": -0.0023,
    "drift": 0.986,
    "pending_trades": [
     "sell DBA $902",
@@ -38,7 +37,6 @@
   }
  ],
  "alerts": [
-  "MAIN: drawdown -12.4% from peak $50,000",
   "MAIN: out of sync with its strategy: 99% of equity would need to trade",
   "MAIN: rebalancer has never logged a run"
  ],
