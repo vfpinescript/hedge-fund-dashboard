@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-27T00:58:56+00:00",
+ "as_of": "2026-12-28T01:27:25+00:00",
  "kill_switch": null,
  "paused": false,
  "accounts": [
@@ -9,19 +9,19 @@
     "out of sync with its strategy: 99% of equity would need to trade",
     "rebalancer has never logged a run"
    ],
-   "equity": 43796.93,
+   "equity": 43769.26,
    "peak": 43895.98,
-   "drawdown": -0.0023,
-   "drift": 0.986,
+   "drawdown": -0.0029,
+   "drift": 0.987,
    "pending_trades": [
     "sell DBA $902",
-    "buy DBC $3,509",
+    "buy DBC $3,507",
     "sell EEM $286",
     "sell EWJ $359",
     "sell FXI $508",
-    "buy GLD $784",
-    "buy HYG $2,574",
-    "buy IEF $7,252"
+    "buy GLD $783",
+    "buy HYG $2,572",
+    "buy IEF $7,247"
    ],
    "heartbeat": "never recorded"
   },
