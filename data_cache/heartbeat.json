@@ -1,0 +1,12 @@
+{
+ "fund": {
+  "last_run": "2026-12-28T23:57:42+00:00",
+  "status": "ok",
+  "dry_run": false,
+  "n_orders_planned": 19,
+  "n_submitted": 0,
+  "n_order_errors": 0,
+  "halt_reason": null,
+  "error": null
+ }
+}
