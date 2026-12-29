@@ -98,6 +98,26 @@ currency short, decided before looking at forward results.
 **Not a signal.** "Two of three conditions are present" is one event, not a
 tested rule; no trading on it.
 
+**Result, 2026-12-29.** `scripts/research/yen_stress_test.py`, results in
+`data_cache/yen_stress_test.json`. Rule fixed in advance: every
+non-overlapping 20-day window with the yen ETF up 6% or more (15 episodes,
+2007 to 2025, including Oct 2008, Brexit 2016, Mar 2020 and Aug 2024).
+- The fund as it really stood then: average +0.2% per episode, worst -5.6%
+  (Oct 2008). SPY averaged -5.2%. Its currency positions cost at most 1.7%.
+- Today's book (FXY -16.9%, UUP +10.7%) replayed through each episode: the
+  currency part loses every time, 0.6% to 2.4%; the whole book averages -0.3%,
+  worst -5.1% (Oct 2008, mostly from equities, not the yen); worst single day
+  -2.5%.
+- August 2024 specifically: today's book -1.5% (currency part -2.1%), SPY -6.8%.
+- Not covered: 1998 (LTCM, yen up about 20% in days) predates FXY. By hand,
+  a 15% one-week yen jump would cost today's book roughly 3%.
+
+**Verdict: no currency cap needed.** The yen short is a real, consistent
+exposure, but a repeat of the worst yen shock costs about 2 to 3%, well inside
+the fund's 10% vol budget and far from the 15% kill switch, and the rest of the
+book (bonds, gold) has tended to offset it. Nothing changed in the fund, so the
+lockbox stays valid.
+
 ## 3. Intraday breakout with volatility sizing (added 2026-12-29)
 
 **Origin.** Zarattini, Aziz and Barbon (2024), "Beat the Market": a noise band

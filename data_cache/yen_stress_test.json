@@ -1,0 +1,187 @@
+{
+ "rule": "non-overlapping 20-day windows with FXY up >= 6%",
+ "n_episodes": 15,
+ "episodes": [
+  {
+   "window": "2007-07-20 to 2007-08-16",
+   "fxy_rise": 0.069,
+   "spy": -0.084,
+   "fund_then": -0.046,
+   "fund_then_fx_part": -0.003,
+   "fxy_weight_then_start": -0.067,
+   "todays_book": -0.01,
+   "todays_book_fx_part": -0.009,
+   "todays_book_worst_day": -0.004
+  },
+  {
+   "window": "2007-10-16 to 2007-11-12",
+   "fxy_rise": 0.068,
+   "spy": -0.073,
+   "fund_then": 0.004,
+   "fund_then_fx_part": 0.005,
+   "fxy_weight_then_start": 0.035,
+   "todays_book": 0.002,
+   "todays_book_fx_part": -0.013,
+   "todays_book_worst_day": -0.003
+  },
+  {
+   "window": "2007-12-19 to 2008-01-17",
+   "fxy_rise": 0.064,
+   "spy": -0.08,
+   "fund_then": 0.016,
+   "fund_then_fx_part": 0.004,
+   "fxy_weight_then_start": 0.036,
+   "todays_book": -0.015,
+   "todays_book_fx_part": -0.012,
+   "todays_book_worst_day": -0.006
+  },
+  {
+   "window": "2008-02-19 to 2008-03-17",
+   "fxy_rise": 0.107,
+   "spy": -0.051,
+   "fund_then": 0.048,
+   "fund_then_fx_part": 0.011,
+   "fxy_weight_then_start": 0.051,
+   "todays_book": -0.003,
+   "todays_book_fx_part": -0.024,
+   "todays_book_worst_day": -0.007
+  },
+  {
+   "window": "2008-09-29 to 2008-10-24",
+   "fxy_rise": 0.119,
+   "spy": -0.28,
+   "fund_then": -0.056,
+   "fund_then_fx_part": 0.01,
+   "fxy_weight_then_start": -0.022,
+   "todays_book": -0.051,
+   "todays_book_fx_part": -0.006,
+   "todays_book_worst_day": -0.024
+  },
+  {
+   "window": "2008-11-25 to 2008-12-23",
+   "fxy_rise": 0.065,
+   "spy": 0.022,
+   "fund_then": 0.056,
+   "fund_then_fx_part": -0.0,
+   "fxy_weight_then_start": 0.04,
+   "todays_book": 0.04,
+   "todays_book_fx_part": -0.017,
+   "todays_book_worst_day": -0.006
+  },
+  {
+   "window": "2011-04-07 to 2011-05-05",
+   "fxy_rise": 0.066,
+   "spy": -0.0,
+   "fund_then": 0.015,
+   "fund_then_fx_part": 0.001,
+   "fxy_weight_then_start": -0.012,
+   "todays_book": 0.008,
+   "todays_book_fx_part": -0.013,
+   "todays_book_worst_day": -0.003
+  },
+  {
+   "window": "2013-05-20 to 2013-06-17",
+   "fxy_rise": 0.093,
+   "spy": -0.015,
+   "fund_then": -0.027,
+   "fund_then_fx_part": -0.002,
+   "fxy_weight_then_start": -0.036,
+   "todays_book": -0.029,
+   "todays_book_fx_part": -0.02,
+   "todays_book_worst_day": -0.007
+  },
+  {
+   "window": "2016-02-01 to 2016-02-29",
+   "fxy_rise": 0.073,
+   "spy": -0.001,
+   "fund_then": 0.03,
+   "fund_then_fx_part": 0.001,
+   "fxy_weight_then_start": 0.035,
+   "todays_book": 0.005,
+   "todays_book_fx_part": -0.014,
+   "todays_book_worst_day": -0.004
+  },
+  {
+   "window": "2016-05-31 to 2016-06-27",
+   "fxy_rise": 0.081,
+   "spy": -0.046,
+   "fund_then": 0.007,
+   "fund_then_fx_part": 0.003,
+   "fxy_weight_then_start": 0.057,
+   "todays_book": -0.002,
+   "todays_book_fx_part": -0.012,
+   "todays_book_worst_day": -0.003
+  },
+  {
+   "window": "2020-02-10 to 2020-03-09",
+   "fxy_rise": 0.072,
+   "spy": -0.175,
+   "fund_then": -0.006,
+   "fund_then_fx_part": 0.001,
+   "fxy_weight_then_start": -0.085,
+   "todays_book": -0.012,
+   "todays_book_fx_part": -0.016,
+   "todays_book_worst_day": -0.025
+  },
+  {
+   "window": "2022-11-04 to 2022-12-02",
+   "fxy_rise": 0.102,
+   "spy": 0.097,
+   "fund_then": 0.01,
+   "fund_then_fx_part": -0.017,
+   "fxy_weight_then_start": -0.116,
+   "todays_book": 0.029,
+   "todays_book_fx_part": -0.024,
+   "todays_book_worst_day": -0.004
+  },
+  {
+   "window": "2023-11-16 to 2023-12-14",
+   "fxy_rise": 0.069,
+   "spy": 0.05,
+   "fund_then": 0.041,
+   "fund_then_fx_part": -0.005,
+   "fxy_weight_then_start": -0.106,
+   "todays_book": 0.041,
+   "todays_book_fx_part": -0.013,
+   "todays_book_worst_day": -0.005
+  },
+  {
+   "window": "2024-07-09 to 2024-08-05",
+   "fxy_rise": 0.118,
+   "spy": -0.068,
+   "fund_then": -0.032,
+   "fund_then_fx_part": -0.003,
+   "fxy_weight_then_start": -0.051,
+   "todays_book": -0.015,
+   "todays_book_fx_part": -0.021,
+   "todays_book_worst_day": -0.008
+  },
+  {
+   "window": "2025-03-25 to 2025-04-22",
+   "fxy_rise": 0.064,
+   "spy": -0.082,
+   "fund_then": -0.033,
+   "fund_then_fx_part": 0.002,
+   "fxy_weight_then_start": -0.021,
+   "todays_book": -0.034,
+   "todays_book_fx_part": -0.016,
+   "todays_book_worst_day": -0.021
+  }
+ ],
+ "today": {
+  "fx_weights": {
+   "UUP": 0.107,
+   "FXE": 0.0,
+   "FXY": -0.169
+  },
+  "gross": 1.5
+ },
+ "summary": {
+  "fund_then_avg": 0.002,
+  "fund_then_worst": -0.056,
+  "todays_book_avg": -0.003,
+  "todays_book_worst": -0.051,
+  "todays_book_worst_single_day": -0.025,
+  "spy_avg": -0.052
+ }
+}
