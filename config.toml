@@ -12,7 +12,7 @@
 [risk]
 dd_kill = 0.15           # [DD_KILL] kill switch at this drawdown from peak
 dd_warn = 0.05           # [DD_WARN] warning at this drawdown from peak
-dd_since = "2026-12-22"  # [DD_SINCE] peak is measured from this date on (fund go-live, $43,793)
+dd_since = "2026-12-29"  # [DD_SINCE] peak is measured from this date on (corrected fund restart; first go-live was 2026-12-22)
 
 [monitor]
 drift_warn = 0.25        # [DRIFT_WARN] alert when this share of equity would need to trade

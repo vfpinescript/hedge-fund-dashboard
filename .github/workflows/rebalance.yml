@@ -9,13 +9,12 @@ name: Rebalance paper accounts
 # button, so you can preview the planned orders in the logs before going live.
 
 on:
-  # PAUSED 2026-12-29: an independent review found the pairs sleeve's edge is a
-  # same-close artifact and the backtest did not simulate the live book. Paused
-  # until the fixes are validated and the lockbox is re-frozen. To resume,
-  # uncomment the schedule below and push.
-  # schedule:
-  #   - cron: "37 14 * * 1-5"   # 14:37 UTC = 09:37 ET (winter)
-  #   - cron: "07 17 * * 1-5"   # 17:07 UTC = 12:07 ET (winter)
+  # Resumed 2026-12-29 with the corrected fund (pairs removed, review fixes
+  # validated, lockbox re-frozen 2026-12-29): the 126-day forward test restarts.
+  # To pause, comment out the schedule and set the repo variable REBALANCER_PAUSED=1.
+  schedule:
+    - cron: "37 14 * * 1-5"   # 14:37 UTC = 09:37 ET (winter)
+    - cron: "07 17 * * 1-5"   # 17:07 UTC = 12:07 ET (winter)
   workflow_dispatch:
     inputs:
       dry_run:

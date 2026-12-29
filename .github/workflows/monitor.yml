@@ -31,9 +31,9 @@ jobs:
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
       LSE_API_KEY: ${{ secrets.LSE_API_KEY }}
-      # Rebalancer resumed 2026-12-22. Set the repo variable REBALANCER_PAUSED=1 if you pause it
+      # Rebalancer resumed 2026-12-29 (corrected fund). Set the repo variable REBALANCER_PAUSED=1 if you pause it
       # again, so a stopped rebalancer is not reported as an alert.
-      REBALANCER_PAUSED: ${{ vars.REBALANCER_PAUSED || '1' }}   # paused 2026-12-29 pending fixes
+      REBALANCER_PAUSED: ${{ vars.REBALANCER_PAUSED || '0' }}
       # Optional phone push: set the repo variable NTFY_TOPIC to a private topic.
       NTFY_TOPIC: ${{ vars.NTFY_TOPIC }}
     steps:
