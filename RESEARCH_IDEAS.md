@@ -155,6 +155,36 @@ minutes during market hours, and GitHub Actions starts runs hours late. If
 revisited: shadow-track it on paper on an always-on machine for 6 months
 before any capital, judged on post-publication data only.
 
+## 5. Strategy factory: 4,620 rule-based strategies (2026-12-29)
+
+`scripts/research/strategy_factory.py` (rules pre-registered in its header),
+results in `data_cache/strategy_factory.json` (full list: rerun the script,
+16 seconds, writes `strategy_factory_all.csv`). 77 assets (fund ETFs + 54 large
+stocks) x 16 textbook families (trend, momentum, breakouts, RSI/Bollinger
+reversion, reversal, MACD, 52-week high, vol-managed, low-vol regime, calendar)
+x settings, long-only and long/short. Selected on 2005 to 2018, checked on
+2019 to 2026; costs, borrow and T-bills included.
+
+- **Zero passed.** Best overfitting score (DSR, deflated for 4,620 tries) was
+  0.23, against a 0.95 bar. No strategy's in-sample Sharpe was high enough to
+  rule out luck at this many tries.
+- The 100 best in-sample (median Sharpe 0.94) did stay positive afterwards (91%,
+  median 0.51), **but only 25% beat simply holding the same asset.** Their good
+  results mostly came from owning stocks that went up (META, MA, AAPL, AVGO;
+  survivorship bias inflates this further), not from timing.
+- Beating buy-and-hold by 0.2+ Sharpe in both periods: 38 strategies (13
+  expected by chance). Over half are on UNG (natural gas), where anything that
+  sits out of a fund that loses value to futures roll costs "wins" both times;
+  most of the rest are currency trend (FXE, FXY), which the fund's trend sleeve
+  already holds. Nothing new.
+- Best family after 2019: volatility-managed holding (median Sharpe 0.40), the
+  same idea as the fund's voltech sleeve. Worst: short-term reversal (-0.08).
+
+**Verdict: no new strategy to add.** Textbook single-asset timing rules do not
+beat holding the asset after costs; the two effects that persist are already in
+the fund. Adds 4,620 to the project trial count (recorded here; the fund's DSR
+was already 0.0, so this does not change any decision).
+
 ## 4. Carried over from earlier discussions
 
 - Drop the pairs sleeve: now required, the 2026-12-29 independent review showed

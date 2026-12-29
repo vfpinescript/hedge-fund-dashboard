@@ -1,0 +1,131 @@
+{
+ "as_of": "2026-12-29",
+ "n_trials": 4620,
+ "n_assets": 77,
+ "cost_per_turnover": 0.0005,
+ "rank_corr_is_vs_oos": 0.413,
+ "top100_by_is": {
+  "median_is": 0.94,
+  "median_oos": 0.51,
+  "pct_oos_positive": 0.91,
+  "pct_beat_bh_oos": 0.25
+ },
+ "buy_and_hold_median_oos": 0.46,
+ "n_candidates": 0,
+ "n_work": 0,
+ "candidates": [],
+ "families": [
+  {
+   "family": "LO_volmanaged",
+   "n": 154,
+   "median_is": 0.47,
+   "median_oos": 0.4,
+   "pct_beat_bh_oos": 0.29
+  },
+  {
+   "family": "LO_lowvol_regime",
+   "n": 77,
+   "median_is": 0.34,
+   "median_oos": 0.21,
+   "pct_beat_bh_oos": 0.17
+  },
+  {
+   "family": "LO_turn_of_month",
+   "n": 77,
+   "median_is": 0.1,
+   "median_oos": 0.21,
+   "pct_beat_bh_oos": 0.22
+  },
+  {
+   "family": "LO_trend_volmanaged",
+   "n": 77,
+   "median_is": 0.37,
+   "median_oos": 0.19,
+   "pct_beat_bh_oos": 0.22
+  },
+  {
+   "family": "LO_skip_monday",
+   "n": 77,
+   "median_is": 0.24,
+   "median_oos": 0.18,
+   "pct_beat_bh_oos": 0.04
+  },
+  {
+   "family": "near_high",
+   "n": 308,
+   "median_is": 0.21,
+   "median_oos": 0.16,
+   "pct_beat_bh_oos": 0.12
+  },
+  {
+   "family": "rsi2",
+   "n": 308,
+   "median_is": 0.17,
+   "median_oos": 0.15,
+   "pct_beat_bh_oos": 0.23
+  },
+  {
+   "family": "rsi14",
+   "n": 154,
+   "median_is": 0.11,
+   "median_oos": 0.12,
+   "pct_beat_bh_oos": 0.18
+  },
+  {
+   "family": "absmom",
+   "n": 308,
+   "median_is": 0.22,
+   "median_oos": 0.11,
+   "pct_beat_bh_oos": 0.15
+  },
+  {
+   "family": "macd",
+   "n": 154,
+   "median_is": -0.08,
+   "median_oos": 0.1,
+   "pct_beat_bh_oos": 0.21
+  },
+  {
+   "family": "boll",
+   "n": 308,
+   "median_is": 0.18,
+   "median_oos": 0.08,
+   "pct_beat_bh_oos": 0.12
+  },
+  {
+   "family": "sma_cross",
+   "n": 462,
+   "median_is": 0.18,
+   "median_oos": 0.08,
+   "pct_beat_bh_oos": 0.15
+  },
+  {
+   "family": "tsmom",
+   "n": 616,
+   "median_is": 0.15,
+   "median_oos": 0.08,
+   "pct_beat_bh_oos": 0.14
+  },
+  {
+   "family": "sma",
+   "n": 616,
+   "median_is": 0.07,
+   "median_oos": 0.07,
+   "pct_beat_bh_oos": 0.14
+  },
+  {
+   "family": "donchian",
+   "n": 462,
+   "median_is": 0.09,
+   "median_oos": 0.03,
+   "pct_beat_bh_oos": 0.15
+  },
+  {
+   "family": "reversal",
+   "n": 462,
+   "median_is": 0.07,
+   "median_oos": -0.08,
+   "pct_beat_bh_oos": 0.08
+  }
+ ]
+}
