@@ -38,6 +38,22 @@ risk-parity sleeves.
 **Decision point.** After the 126-day forward test, and only if the data cost
 is acceptable.
 
+**First test, 2026-12-29 (OpenBB + Fama-French, pre-registered, one trial).**
+`scripts/research/value_factor_test.py`, results in
+`data_cache/value_factor_test.json`. Published value factor (HML), survivorship
+free:
+- 1926 to 1963: +5.4%/yr, Sharpe 0.36. 1963 to 2006: +5.7%/yr, Sharpe 0.59.
+- **2007 to 2026: -1.1%/yr, Sharpe -0.10, worst drop -58%.** 20 years of nothing.
+- Tradable version (IWD minus IWF ETFs, 2003 to 2026): -2.4%/yr, Sharpe -0.26
+  (correlation 0.77 with HML, so the ETFs do capture it).
+- Diversification: correlation with the fund -0.15 (useful in principle).
+
+**Verdict for now: do not add.** A strategy that has lost money for 20 years
+would need a reason beyond "it worked before 2007" to justify it. Keep it as a
+monitored idea; the profitability factor (RMW, Sharpe 0.35 since 2007) is the
+only one of the classic factors still positive and is the next thing to test
+the same way. The paid fundamentals feed is not worth buying on this evidence.
+
 **Extension: machine learning on the same data (added 2026-12-27).** Once the
 plain value sleeve is tested, try gradient boosting to rank stocks on many
 company figures at once (earnings yield, cash-flow yield, profitability,
