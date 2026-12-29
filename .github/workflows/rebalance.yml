@@ -9,12 +9,13 @@ name: Rebalance paper accounts
 # button, so you can preview the planned orders in the logs before going live.
 
 on:
-  # Resumed 2026-12-22: the fund book trades MAIN only (accounts flattened first).
-  schedule:
-    # Off the hour on purpose: GitHub delays top-of-hour schedules the most
-    # (the 15:00 / 19:15 slots started 5 to 6 hours late in Dec 2026).
-    - cron: "37 14 * * 1-5"   # 14:37 UTC = 09:37 ET (winter), just after the open
-    - cron: "07 17 * * 1-5"   # 17:07 UTC = 12:07 ET (winter), midday retry
+  # PAUSED 2026-12-29: an independent review found the pairs sleeve's edge is a
+  # same-close artifact and the backtest did not simulate the live book. Paused
+  # until the fixes are validated and the lockbox is re-frozen. To resume,
+  # uncomment the schedule below and push.
+  # schedule:
+  #   - cron: "37 14 * * 1-5"   # 14:37 UTC = 09:37 ET (winter)
+  #   - cron: "07 17 * * 1-5"   # 17:07 UTC = 12:07 ET (winter)
   workflow_dispatch:
     inputs:
       dry_run:
