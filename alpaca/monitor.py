@@ -112,7 +112,7 @@ def check() -> dict:
             row["pending_trades"] = legs[:8]
             if drift is None:
                 row["issues"].append(legs[0] if legs else "could not compute drift")
-            elif drift > DRIFT_WARN:
+            elif drift > DRIFT_WARN and not (desk and PAUSED):   # paused on purpose: drift is expected
                 row["issues"].append(f"out of sync with its strategy: {drift:.0%} of equity would need to trade"
                                      if desk else f"retired account still holds {drift:.0%} of equity in positions")
         except Exception as e:
