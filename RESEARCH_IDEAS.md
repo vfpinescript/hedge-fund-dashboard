@@ -54,6 +54,23 @@ monitored idea; the profitability factor (RMW, Sharpe 0.35 since 2007) is the
 only one of the classic factors still positive and is the next thing to test
 the same way. The paid fundamentals feed is not worth buying on this evidence.
 
+**Second test, 2026-12-29: profitability (RMW).** `scripts/research/profitability_test.py`,
+results in `data_cache/profitability_test.json`. Chosen after seeing it was the
+only factor still positive since 2007, so the clean test is after it was
+published (Novy-Marx 2013, Fama-French 2015):
+- 1963 to 2006: +3.0%/yr, Sharpe 0.37.
+- 2007 to 2012 (before publication): +5.8%/yr, Sharpe 0.99. This burst is what
+  made "since 2007" look good.
+- **2013 to 2026 (after publication): +1.4%/yr, Sharpe 0.17, t-stat 0.62**
+  (not distinguishable from zero; worst drop -31%).
+- Tradable versions vs SPY: SPHQ (2006 on) -1.0%/yr, QUAL (2013 on) -0.3%/yr.
+  Both barely track RMW (correlations 0.06 and 0.29), so quality ETFs do not
+  deliver the academic factor.
+- Correlation with the fund -0.17.
+
+**Verdict: do not add.** Like value, the premium largely faded once published,
+and no cheap ETF captures it. Both factor tests count as 2 more trials.
+
 **Extension: machine learning on the same data (added 2026-12-27).** Once the
 plain value sleeve is tested, try gradient boosting to rank stocks on many
 company figures at once (earnings yield, cash-flow yield, profitability,

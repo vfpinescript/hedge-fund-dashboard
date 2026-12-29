@@ -1,0 +1,98 @@
+{
+ "source": "Kenneth French data library via OpenBB",
+ "as_of_month": "2026-10",
+ "note": "RMW chosen after seeing post-2007 results; post-publication is the cleaner test",
+ "rmw_by_era": {
+  "1963-07 to 2006-12": {
+   "months": 522,
+   "ann_return": 0.0301,
+   "ann_vol": 0.0808,
+   "sharpe": 0.37,
+   "t_stat": 2.45,
+   "worst_drawdown": -0.418
+  },
+  "2007-01 to 2012-12 (before publication)": {
+   "months": 72,
+   "ann_return": 0.0575,
+   "ann_vol": 0.0579,
+   "sharpe": 0.99,
+   "t_stat": 2.43,
+   "worst_drawdown": -0.066
+  },
+  "2013-01 to now (after publication)": {
+   "months": 166,
+   "ann_return": 0.0143,
+   "ann_vol": 0.0854,
+   "sharpe": 0.17,
+   "t_stat": 0.62,
+   "worst_drawdown": -0.308
+  },
+  "full history": {
+   "months": 760,
+   "ann_return": 0.0292,
+   "ann_vol": 0.08,
+   "sharpe": 0.37,
+   "t_stat": 2.91,
+   "worst_drawdown": -0.418
+  }
+ },
+ "tradable": {
+  "SPHQ": {
+   "period": "2006-01 to 2026-10",
+   "corr_spread_with_rmw": 0.06,
+   "spread_vs_spy": {
+    "months": 250,
+    "ann_return": -0.0101,
+    "ann_vol": 0.0678,
+    "sharpe": -0.15,
+    "t_stat": -0.68,
+    "worst_drawdown": -0.315
+   },
+   "etf_alone": {
+    "months": 250,
+    "ann_return": 0.1064,
+    "ann_vol": 0.1534,
+    "sharpe": 0.69,
+    "t_stat": 3.17,
+    "worst_drawdown": -0.538
+   },
+   "spy_alone": {
+    "months": 250,
+    "ann_return": 0.1165,
+    "ann_vol": 0.1502,
+    "sharpe": 0.78,
+    "t_stat": 3.54,
+    "worst_drawdown": -0.508
+   }
+  },
+  "QUAL": {
+   "period": "2013-08 to 2026-10",
+   "corr_spread_with_rmw": 0.29,
+   "spread_vs_spy": {
+    "months": 159,
+    "ann_return": -0.003,
+    "ann_vol": 0.0291,
+    "sharpe": -0.1,
+    "t_stat": -0.38,
+    "worst_drawdown": -0.126
+   },
+   "etf_alone": {
+    "months": 159,
+    "ann_return": 0.1379,
+    "ann_vol": 0.145,
+    "sharpe": 0.95,
+    "t_stat": 3.46,
+    "worst_drawdown": -0.278
+   },
+   "spy_alone": {
+    "months": 159,
+    "ann_return": 0.1409,
+    "ann_vol": 0.1433,
+    "sharpe": 0.98,
+    "t_stat": 3.58,
+    "worst_drawdown": -0.239
+   }
+  }
+ },
+ "corr_with_fund": -0.17
+}
