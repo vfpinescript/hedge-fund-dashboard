@@ -30,10 +30,11 @@ def main():
     refresh = "--refresh" in sys.argv
     trials = V.trial_count(refresh=refresh)
     streams = sleeve_streams()
-    fund = backtest(streams)
-    rep = {"as_of": str(date.today()), "fund": V._stats(fund), "trials": trials,
-           "dsr": V.rescored_dsr(fund, trials), "costs": V.cost_stress(),
-           "stability": V.stability(streams, fund), "lockbox": V.lockbox(fund)}
+    total = backtest(streams, excess=False)        # what the account would earn
+    excess = V.excess_of(total)                     # above T-bills: Sharpe and DSR
+    rep = {"as_of": str(date.today()), "fund": V._stats(total, excess), "trials": trials,
+           "dsr": V.rescored_dsr(excess, trials), "costs": V.cost_stress(),
+           "stability": V.stability(streams, total), "lockbox": V.lockbox(total)}
     (ROOT / "data_cache" / "validation_report.json").write_text(json.dumps(rep, indent=1))
 
     L = [f"# Validation report ({rep['as_of']})", "",
@@ -49,13 +50,16 @@ def main():
          "|---|---|---|---|---|"]
     for k, d in rep["dsr"].items():
         L.append(f"| {k.replace('_', ' ')} | {d['n']} | {d['sharpe_needed_ann']} | {d['dsr']} | {d['verdict']} |")
-    L += ["", f"Fund Sharpe: **{rep['fund']['sharpe']:.2f}**", "",
+    f = rep["fund"]
+    L += ["", f"Fund (replays the live book daily; costs, borrow and T-bill interest on cash included): "
+          f"**{pct(f['cagr'])} a year, volatility {pct(f['vol'])}, worst drop {pct(f['max_dd'])}, "
+          f"Sharpe above T-bills {f['sharpe']:.2f}**", "",
           "## 2. Cost stress (borrow fees, leverage interest, no-short rules always on)", "",
-          "| Trading costs | Yearly return | Sharpe | Worst drop |", "|---|---|---|---|"]
+          "| Trading costs | Yearly return | Sharpe above T-bills | Worst drop |", "|---|---|---|---|"]
     for k, s in rep["costs"].items():
         L.append(f"| {k} | {pct(s['cagr'])} | {s['sharpe']:.2f} | {pct(s['max_dd'])} |")
     st = rep["stability"]
-    L += ["", f"## 3. Stability: Sharpe before vs after {st['split_date']}", "",
+    L += ["", f"## 3. Stability: Sharpe above T-bills before vs after {st['split_date']}", "",
           "| Sleeve | First half | Second half |", "|---|---|---|"]
     for k, v in st.items():
         if k != "split_date":

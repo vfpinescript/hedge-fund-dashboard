@@ -102,9 +102,11 @@ graphify-out/         Persistent knowledge graph of the codebase (graph.html, gr
 ## 3. Strategies and the HONEST findings
 
 **What works (DSR-robust or near, these earned their place):**
-- `dual_class_statarb` — market-neutral same-company share-class pairs (GOOGL/GOOG,
-  BRK, MOG, CRD, GEF, BIO, LEN). Backtest Sharpe ~1.8 unlevered, DSR ~1.0, maxDD -3%.
-  The pairs trade that actually survives costs because identical economics anchor the spread.
+- ~~`dual_class_statarb`~~ WITHDRAWN 2026-12-29. The reported Sharpe ~1.8 / DSR ~1.0 was a
+  same-close artifact: the position is decided at a close and assumed filled at that
+  same close (pairs.py). An independent review delayed the fill by one day and the edge
+  vanished (GEF/GEF-B Sharpe 0.35 to -0.22, GOOGL/GOOG -0.42 to -0.92). Removed from
+  the fund; pairs.py kept for research only.
 - `vol_managed_qqq` / `vol_managed_qqq_aggr` / `vol_managed_tech` — Moreira-Muir
   volatility-managed equity. Beat their buy-and-hold on return + risk, DSR ~0.92-0.95.
 - `leverage_2x` and `ma_timing_1x` on NVDA/SOLUSD/SMH — DSR 0.93-0.98 (trend-filtered beta).

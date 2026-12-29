@@ -1,0 +1,11 @@
+{
+ "raw_trials": 2352,
+ "used_for_correlation": 2310,
+ "distinct_assets_in_correlation": 210,
+ "participation_ratio": 67,
+ "n_for_95pct_variance": 740,
+ "effective_trials": 740,
+ "window_years": 10,
+ "sharpe_dispersion_ann": 0.8677942155275372,
+ "note": "Lower bound: parameter variants explored in chat sessions and since-deleted strategies are not in the code and can't be counted."
+}

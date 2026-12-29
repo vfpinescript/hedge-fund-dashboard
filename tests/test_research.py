@@ -68,3 +68,46 @@ def test_frozen_shortlist_matches_current_code():
     which must be a deliberate, visible decision."""
     spec = json.loads(validation.SHORTLIST.read_text())
     assert spec["code_hash"] == validation.code_hash()
+
+
+def _synthetic(monkeypatch, n=420, seed=0, bump_after=None):
+    """Patch the allocator's data loaders with random but fixed data."""
+    import numpy as np, pandas as pd
+    from quant.research import allocator as A, strategy_library as SL
+    idx = pd.bdate_range("2020-01-01", periods=n)
+    names = list(dict.fromkeys(x for s in A.SLEEVES for x in A.SLEEVE_BASKETS[s]))
+    rng = np.random.default_rng(seed)
+    panel = pd.DataFrame(rng.normal(0.0003, 0.01, (n, len(names))), index=idx, columns=names)
+    streams = pd.DataFrame(rng.normal(0.0002, 0.006, (n, len(A.SLEEVES))), index=idx, columns=A.SLEEVES)
+    if bump_after is not None:                       # change only the FUTURE
+        panel.iloc[bump_after + 1:] *= -3.0
+        streams.iloc[bump_after + 1:] *= -3.0
+    monkeypatch.setattr(A, "_load_panel", lambda syms, bars=None: panel[list(syms)])
+    monkeypatch.setattr(SL, "_riskfree_daily", lambda index: pd.Series(0.0001, index=index))
+    return A, streams
+
+
+def test_backtest_has_no_lookahead(monkeypatch):
+    A, s1 = _synthetic(monkeypatch)
+    _, book1 = A.backtest(s1, return_book=True)
+    cut = 330
+    A, s2 = _synthetic(monkeypatch, bump_after=cut)
+    _, book2 = A.backtest(s2, return_book=True)
+    d = book1.index[book1.index <= s1.index[cut]]
+    # every position held up to and including the day after `cut` was decided
+    # with data up to `cut`, so it must be identical
+    assert (book1.loc[d] - book2.loc[d]).abs().max().max() < 1e-12
+    assert (book1.iloc[-10:] - book2.iloc[-10:]).abs().max().max() > 1e-6   # future does change later books
+
+
+def test_backtest_last_book_equals_live_book(monkeypatch):
+    A, s = _synthetic(monkeypatch)
+    names = list(dict.fromkeys(x for k in A.SLEEVES for x in A.SLEEVE_BASKETS[k]))
+    panel = A._load_panel(names)
+    t = len(s) - 1
+    sw = {k: A.SLEEVE_WEIGHTS[k](panel[A.SLEEVE_BASKETS[k]].iloc[max(0, t - 300):t + 1]) for k in A.SLEEVES}
+    bt = A._combine(s.iloc[t - A.RISK_LOOKBACK + 1:t + 1], sw)["weights"]
+    monkeypatch.setattr(A, "SLEEVE_WEIGHTS",
+                        {k: (lambda k=k: sw[k]) for k in A.SLEEVES})
+    live = A.target_weights(s)["weights"]
+    assert bt == live

@@ -39,13 +39,22 @@ def _sharpe(r):
     return float(r.mean() / r.std() * np.sqrt(252)) if len(r) > 20 and r.std() > 0 else float("nan")
 
 
-def _stats(r):
+def _stats(r, excess=None):
+    """Growth, vol and drawdown from total returns `r`; Sharpe from returns above
+    the T-bill rate (`excess`) when given, else from `r`."""
     r = pd.Series(r).dropna()
     eq = (1 + r).cumprod()
     yrs = len(r) / 252
+    sh = _sharpe(excess.reindex(r.index)) if excess is not None else _sharpe(r)
     return {"cagr": float(eq.iloc[-1] ** (1 / yrs) - 1) if yrs > 0 else float("nan"),
-            "vol": float(r.std() * np.sqrt(252)), "sharpe": _sharpe(r),
+            "vol": float(r.std() * np.sqrt(252)), "sharpe": sh,
             "max_dd": float((eq / eq.cummax() - 1).min()), "days": int(len(r))}
+
+
+def excess_of(r: pd.Series) -> pd.Series:
+    """Daily returns above the T-bill rate."""
+    from .strategy_library import _riskfree_daily
+    return r - _riskfree_daily(r.index).values
 
 
 # ---------------------------------------------------------------- 1. trials
@@ -77,6 +86,10 @@ def trial_count(refresh: bool = False, years: int = 10) -> dict:
         except Exception:
             pass
     df = pd.DataFrame(cols).sort_index()
+    # weekdays only: crypto trades 7 days a week, and mixing its weekend rows into
+    # the calendar used to push every stock/ETF/FX strategy below the coverage
+    # threshold (fixed 2026-12-29; before that the count used crypto streams only)
+    df = df[df.index.dayofweek < 5]
     df = df[df.index >= df.index[-1] - pd.DateOffset(years=years)]
     df = df.loc[:, df.notna().mean() > 0.8].fillna(0.0)
     corr = np.nan_to_num(np.corrcoef(df.values.T))
@@ -91,7 +104,10 @@ def trial_count(refresh: bool = False, years: int = 10) -> dict:
     n95 = int(np.searchsorted(np.cumsum(srt) / srt.sum(), 0.95) + 1)
     n_eff = max(n_pr, n95)
     sharpes = df.apply(_sharpe)
+    kinds = pd.Series([c.split("|", 1)[1] if not c.startswith("comp|") else "composite"
+                       for c in df.columns])
     out = {"raw_trials": int(len(cols)), "used_for_correlation": int(df.shape[1]),
+           "distinct_assets_in_correlation": int(kinds.nunique()),
            "participation_ratio": int(round(n_pr)), "n_for_95pct_variance": n95,
            "effective_trials": int(round(n_eff)), "window_years": years,
            "sharpe_dispersion_ann": float(sharpes.std()),
@@ -121,16 +137,19 @@ def cost_stress(mults=(1.0, 2.0, 3.0)) -> dict:
     from .allocator import sleeve_streams, backtest
     out = {}
     for m in mults:
-        out[f"x{m:g}"] = _stats(backtest(sleeve_streams(cost_mult=m)))
+        tot = backtest(sleeve_streams(cost_mult=m), cost_mult=m, excess=False)
+        out[f"x{m:g}"] = _stats(tot, excess_of(tot))
     return out
 
 
 # ---------------------------------------------------------------- 3. stability
 def stability(streams: pd.DataFrame, fund: pd.Series) -> dict:
+    """Sharpe above T-bills, first half vs second half. `fund` = total returns;
+    sleeves are treated as fully funded (their return minus the T-bill rate)."""
     cut = fund.index[len(fund) // 2]
     out = {"split_date": str(cut.date())}
     for name, s in [*streams.items(), ("FUND", fund)]:
-        s = s[s != 0] if name == "pairs" else s
+        s = excess_of(s)
         a, b = s[s.index < cut], s[s.index >= cut]
         out[name] = {"first_half": round(_sharpe(a), 2), "second_half": round(_sharpe(b), 2)}
     return out
@@ -151,7 +170,7 @@ def freeze(not_shortable: list, as_of: str) -> dict:
         "members": {
             "fund_allocator": "the live fund (alpaca/fund.py on MAIN)",
             "trend": "diversified trend sleeve", "rp": "risk parity sleeve",
-            "voltech": "vol-managed tech sleeve", "pairs": "GOOGL/GOOG + GEF/GEF-B",
+            "voltech": "vol-managed tech sleeve",
         },
         "not_shortable": sorted(not_shortable),
         "rules": {
@@ -169,6 +188,7 @@ def freeze(not_shortable: list, as_of: str) -> dict:
 
 
 def lockbox(fund: pd.Series) -> dict:
+    """`fund` = total daily returns; Sharpe is judged above the T-bill rate."""
     if not SHORTLIST.exists():
         return {"status": "no shortlist frozen"}
     spec = json.loads(SHORTLIST.read_text())
@@ -176,7 +196,7 @@ def lockbox(fund: pd.Series) -> dict:
     if spec["code_hash"] != code_hash():
         return {"status": "VOID: strategy code changed after freeze", "frozen_on": spec["frozen_on"]}
     post = fund[fund.index > pd.Timestamp(spec["frozen_on"])]
-    st = _stats(post) if len(post) > 20 else {"days": int(len(post))}
+    st = _stats(post, excess_of(post)) if len(post) > 20 else {"days": int(len(post))}
     out = {"frozen_on": spec["frozen_on"], "days": int(len(post)),
            "review_after": rules["review_after_trading_days"], "stats": st}
     if len(post) < rules["review_after_trading_days"]:

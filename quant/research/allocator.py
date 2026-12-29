@@ -6,8 +6,9 @@ Sleeves (all built from existing, tested components; no crypto):
   trend   diversified trend across 21 ETFs (equities, bonds, commodities, FX)
   rp      risk parity across 6 ETFs (inverse-volatility, long only)
   voltech volatility-managed tech basket (QQQ + SMH + XLK)
-  pairs   dual-class stat-arb, ONLY the Alpaca-shortable pairs (GOOGL/GOOG,
-          GEF/GEF-B), market-neutral
+  (pairs removed 2026-12-29: an independent review showed its edge was a
+   same-close artifact; it vanished with a one-day delay. pairs.py stays for
+   research only.)
 
 How the money is split:
   1. Each sleeve is scaled to the same volatility, then sleeves get equal RISK
@@ -18,9 +19,11 @@ How the money is split:
      name <= FUND_MAX_NAME (20% of equity), crypto = 0.
 
 target_weights() gives today's book (fraction of equity per symbol, negative =
-short). backtest() rebuilds the same rules month by month using only data
-available at the time, so the result is an honest walk-forward, net of the
-costs already inside each sleeve.
+short). backtest() replays the SAME function every day using only data up to
+that close, applies the book to the next day's returns, and charges trading
+costs on turnover, borrow fees on shorts, and interest on cash (T-bill rate,
+negative cash = borrowing at the same rate). It returns returns ABOVE the
+T-bill rate, which is what Sharpe and DSR should be measured on.
 """
 from __future__ import annotations
 
@@ -32,78 +35,62 @@ import pandas as pd
 from .composites import (
     TREND_BASKET, RP_BASKET, TECH_BASKET, _load_panel,
     diversified_trend, risk_parity, volatility_managed_basket)
-from .pairs import dual_pair_return, DC_WINDOW, DC_ENTRY, DC_EXIT
 
 TARGET_VOL = float(os.environ.get("FUND_TARGET_VOL", "0.10"))
 MAX_GROSS = float(os.environ.get("FUND_MAX_GROSS", "1.5"))
 MAX_NAME = float(os.environ.get("FUND_MAX_NAME", "0.20"))
-LIVE_PAIRS = [("GOOGL", "GOOG", 5.0, 0.8), ("GEF", "GEF-B", 20.0, 0.2)]
-SLEEVES = ["trend", "rp", "voltech", "pairs"]
+LIVE_PAIRS: list = []          # pairs sleeve removed 2026-12-29 (see module doc)
+SLEEVES = ["trend", "rp", "voltech"]
 RISK_LOOKBACK, VOL_LOOKBACK = 252, 63
 
 
 # ---------------- each sleeve: today's weights ----------------
-def _trend_weights(bars=1500):
-    panel = _load_panel(TREND_BASKET, bars)
+# Each takes an optional return panel ending at the decision date, so the live
+# book and the backtest run exactly the same code.
+def _trend_weights(panel=None, bars=1500):
+    panel = _load_panel(TREND_BASKET, bars) if panel is None else panel
     n = panel.shape[1]
+    no_short = no_short_list()
     w = {}
     for s in panel.columns:
         r = panel[s].dropna()
+        if len(r) < 64:
+            continue
         close = (1 + r).cumprod()
-        sig = np.mean([np.sign(close.iloc[-1] / close.iloc[-1 - lb] - 1)
-                       for lb in (63, 126, 252) if len(close) > lb])
+        sigs = [np.sign(close.iloc[-1] / close.iloc[-1 - lb] - 1)
+                for lb in (63, 126, 252) if len(close) > lb]
+        sig = float(np.mean(sigs))
         vol = r.iloc[-63:].std()
         lev = min(5.0, 0.01 / vol) if vol > 0 else 0.0
-        if s in no_short_list():
+        if s in no_short:
             sig = max(sig, 0.0)
         w[s] = sig * lev / n
     return w
 
 
-def _rp_weights(bars=400):
-    panel = _load_panel(RP_BASKET, bars).dropna()
-    inv = 1.0 / panel.iloc[-63:].std()
+def _rp_weights(panel=None, bars=400):
+    panel = _load_panel(RP_BASKET, bars) if panel is None else panel
+    recent = panel.iloc[-63:].dropna(axis=1)
+    if recent.empty or len(recent) < 63:
+        return {}
+    inv = 1.0 / recent.std()
     inv = inv / inv.sum()
     return inv.to_dict()
 
 
-def _voltech_weights(bars=400, target_vol=0.28, cap=3.0):
-    panel = _load_panel(TECH_BASKET, bars).dropna()
+def _voltech_weights(panel=None, bars=400, target_vol=0.28, cap=3.0):
+    panel = _load_panel(TECH_BASKET, bars) if panel is None else panel
+    panel = panel.iloc[-400:].dropna()
+    if len(panel) < 63:
+        return {}
     br = panel.mean(axis=1)
     rvol = br.ewm(span=20).std().iloc[-1] * np.sqrt(252)
     k = min(cap, target_vol / rvol) if rvol > 0 else 0.0
     return {s: k / len(TECH_BASKET) for s in TECH_BASKET}
 
 
-def _pair_position(a, b, bars=400):
-    from ..data.loader import load_ohlcv
-    pa = load_ohlcv(a, bars=bars)["close"]
-    pb = load_ohlcv(b, bars=bars)["close"]
-    df = pd.concat([pa, pb], axis=1).dropna()
-    spr = np.log(df.iloc[:, 0]) - np.log(df.iloc[:, 1])
-    z = ((spr - spr.rolling(DC_WINDOW).mean()) / spr.rolling(DC_WINDOW).std()).values
-    cur = 0.0
-    for zi in z:                                  # same state machine as backtest
-        if np.isnan(zi):
-            continue
-        if cur != 0.0 and abs(zi) < DC_EXIT:
-            cur = 0.0
-        if cur == 0.0:
-            cur = -1.0 if zi > DC_ENTRY else (1.0 if zi < -DC_ENTRY else 0.0)
-    return cur
-
-
-def _pairs_weights():
-    w = {}
-    for a, b, _, wt in LIVE_PAIRS:
-        pos = _pair_position(a, b)
-        w[a] = w.get(a, 0.0) + pos * 0.5 * wt
-        w[b] = w.get(b, 0.0) - pos * 0.5 * wt
-    return w
-
-
-SLEEVE_WEIGHTS = {"trend": _trend_weights, "rp": _rp_weights,
-                  "voltech": _voltech_weights, "pairs": _pairs_weights}
+SLEEVE_WEIGHTS = {"trend": _trend_weights, "rp": _rp_weights, "voltech": _voltech_weights}
+SLEEVE_BASKETS = {"trend": TREND_BASKET, "rp": RP_BASKET, "voltech": TECH_BASKET}
 
 
 # ---------------- each sleeve: return history ----------------
@@ -125,14 +112,10 @@ def sleeve_streams(bars=6000, cost_mult=1.0, no_short=None) -> pd.DataFrame:
     base = C.COST
     C.COST = base * cost_mult
     try:
-        # each pair contributes from its own start date (GEF-B only trades from 2021)
-        legs = [wt * dual_pair_return(a, b, c * cost_mult, bars) for a, b, c, wt in LIVE_PAIRS]
-        pairs = pd.concat(legs, axis=1).fillna(0.0).sum(axis=1)
         df = pd.DataFrame({
             "trend": diversified_trend(bars=bars, no_short=no_short)[0],
             "rp": risk_parity(bars=bars)[0],
             "voltech": volatility_managed_basket(bars=bars)[0],
-            "pairs": pairs,
         })
     finally:
         C.COST = base
@@ -177,20 +160,18 @@ def sleeve_budgets(streams: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return b, vol
 
 
-def target_weights(streams: pd.DataFrame | None = None) -> dict:
-    """Today's fund book: {symbol: fraction of equity}, plus diagnostics."""
-    streams = sleeve_streams() if streams is None else streams
+def _combine(streams: pd.DataFrame, sleeve_w: dict) -> dict:
+    """The allocation rule: sleeve weights + recent sleeve returns -> fund book.
+    Shared by target_weights() (live) and backtest() (history)."""
     b, vol = sleeve_budgets(streams)
     # combined unit-risk stream, to set the fund-level scale
     comb = (streams.iloc[-VOL_LOOKBACK:] * (b / vol)).sum(axis=1)
     comb_vol = comb.std() * np.sqrt(252)
     k = TARGET_VOL / comb_vol if comb_vol > 0 else 0.0
-    book, by_sleeve = {}, {}
+    book = {}
     for s in SLEEVES:
-        w = SLEEVE_WEIGHTS[s]()
         scale = k * b[s] / vol[s] if vol[s] > 0 else 0.0
-        by_sleeve[s] = {sym: x * scale for sym, x in w.items()}
-        for sym, x in w.items():
+        for sym, x in sleeve_w.get(s, {}).items():
             book[sym] = book.get(sym, 0.0) + x * scale
     book = {s: float(np.clip(x, -MAX_NAME, MAX_NAME)) for s, x in book.items()}
     gross = sum(abs(x) for x in book.values())
@@ -205,22 +186,45 @@ def target_weights(streams: pd.DataFrame | None = None) -> dict:
             "fund_scale": round(k, 3)}
 
 
-# ---------------- honest walk-forward backtest ----------------
-def backtest(streams: pd.DataFrame | None = None, rebalance=21) -> pd.Series:
-    """Re-run the allocation rule every `rebalance` days using only past data;
-    returns the fund's daily return series (sleeve costs included)."""
+def target_weights(streams: pd.DataFrame | None = None) -> dict:
+    """Today's fund book: {symbol: fraction of equity}, plus diagnostics."""
     streams = sleeve_streams() if streams is None else streams
-    out = []
-    dates = streams.index
-    for i in range(RISK_LOOKBACK, len(dates), rebalance):
-        past = streams.iloc[:i]
-        b, vol = sleeve_budgets(past)
-        comb = (past.iloc[-VOL_LOOKBACK:] * (b / vol)).sum(axis=1)
-        k = TARGET_VOL / (comb.std() * np.sqrt(252))
-        # approximate the gross cap: sleeve gross ~ 1 per unit of b/vol scaling
-        gross = k * (b / vol).sum()
-        if gross > MAX_GROSS:
-            k *= MAX_GROSS / gross
-        nxt = streams.iloc[i:i + rebalance]
-        out.append((nxt * (b / vol) * k).sum(axis=1))
-    return pd.concat(out)
+    return _combine(streams, {s: SLEEVE_WEIGHTS[s]() for s in SLEEVES})
+
+
+# ---------------- honest walk-forward backtest of the live book ----------------
+def backtest(streams: pd.DataFrame | None = None, cost_mult: float = 1.0,
+             excess: bool = True, return_book: bool = False):
+    """Replay target_weights() every trading day using only data up to that
+    close; hold the book over the next day. Charges trading costs on turnover
+    (x cost_mult), borrow fees on shorts, and earns/pays the T-bill rate on
+    cash (1 - longs; negative = financing). Returns daily returns above the
+    T-bill rate (excess=True) or total returns."""
+    from . import composites as C
+    from .strategy_library import _riskfree_daily
+    streams = sleeve_streams(cost_mult=cost_mult) if streams is None else streams
+    names = list(dict.fromkeys(n for s in SLEEVES for n in SLEEVE_BASKETS[s]))
+    panel = _load_panel(names).reindex(streams.index)
+    rf = _riskfree_daily(streams.index)
+    cost, borrow = C.COST * cost_mult, C.BORROW_ANNUAL / 252
+    R = panel.values
+    W = np.zeros((len(streams), len(names)))
+    col = {n: j for j, n in enumerate(names)}
+    for t in range(RISK_LOOKBACK, len(streams) - 1):
+        lo = max(0, t - 300)
+        sw = {s: SLEEVE_WEIGHTS[s](panel[SLEEVE_BASKETS[s]].iloc[lo:t + 1]) for s in SLEEVES}
+        book = _combine(streams.iloc[t - RISK_LOOKBACK + 1:t + 1], sw)["weights"]
+        for sym, x in book.items():
+            W[t, col[sym]] = x
+    held = np.vstack([np.zeros((1, len(names))), W[:-1]])        # decided at t, held on t+1
+    asset = np.nansum(held * np.nan_to_num(R), axis=1)
+    longs = np.clip(held, 0, None).sum(axis=1)
+    shorts = -np.clip(held, None, 0).sum(axis=1)
+    turnover = np.abs(np.diff(np.vstack([np.zeros((1, len(names))), held]), axis=0)).sum(axis=1)
+    total = asset + (1.0 - longs) * rf.values - shorts * borrow - turnover * cost
+    out = pd.Series(total, index=streams.index).iloc[RISK_LOOKBACK + 1:]
+    if excess:
+        out = out - rf.reindex(out.index).values
+    if return_book:
+        return out, pd.DataFrame(held, index=streams.index, columns=names).iloc[RISK_LOOKBACK + 1:]
+    return out
