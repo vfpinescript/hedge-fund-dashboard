@@ -1,0 +1,96 @@
+{
+ "data": "Alpaca SIP 30-min SPY, 2016-01-04 to 2026-12-28",
+ "rules": "paper's, unchanged; fill at next bar open",
+ "paper_costs": {
+  "before_publication": {
+   "days": 2087,
+   "cagr": 0.1686,
+   "vol": 0.1465,
+   "sharpe_above_tbills": 1.14,
+   "t_stat": 3.27,
+   "worst_drop": -0.296,
+   "pct_days_traded": 0.6
+  },
+  "after_publication": {
+   "days": 660,
+   "cagr": 0.0538,
+   "vol": 0.1455,
+   "sharpe_above_tbills": 0.43,
+   "t_stat": 0.7,
+   "worst_drop": -0.234,
+   "pct_days_traded": 0.61
+  },
+  "full": {
+   "days": 2747,
+   "cagr": 0.14,
+   "vol": 0.1462,
+   "sharpe_above_tbills": 0.97,
+   "t_stat": 3.2,
+   "worst_drop": -0.296,
+   "pct_days_traded": 0.6
+  }
+ },
+ "1bp_per_side": {
+  "before_publication": {
+   "days": 2087,
+   "cagr": 0.0531,
+   "vol": 0.1473,
+   "sharpe_above_tbills": 0.42,
+   "t_stat": 1.22,
+   "worst_drop": -0.431,
+   "pct_days_traded": 0.6
+  },
+  "after_publication": {
+   "days": 660,
+   "cagr": -0.0601,
+   "vol": 0.1465,
+   "sharpe_above_tbills": -0.35,
+   "t_stat": -0.57,
+   "worst_drop": -0.361,
+   "pct_days_traded": 0.61
+  },
+  "full": {
+   "days": 2747,
+   "cagr": 0.0247,
+   "vol": 0.1471,
+   "sharpe_above_tbills": 0.24,
+   "t_stat": 0.79,
+   "worst_drop": -0.431,
+   "pct_days_traded": 0.6
+  }
+ },
+ "2bp_per_side": {
+  "before_publication": {
+   "days": 2087,
+   "cagr": -0.0709,
+   "vol": 0.149,
+   "sharpe_above_tbills": -0.42,
+   "t_stat": -1.21,
+   "worst_drop": -0.594,
+   "pct_days_traded": 0.6
+  },
+  "after_publication": {
+   "days": 660,
+   "cagr": -0.1691,
+   "vol": 0.148,
+   "sharpe_above_tbills": -1.18,
+   "t_stat": -1.91,
+   "worst_drop": -0.487,
+   "pct_days_traded": 0.61
+  },
+  "full": {
+   "days": 2747,
+   "cagr": -0.0955,
+   "vol": 0.1487,
+   "sharpe_above_tbills": -0.6,
+   "t_stat": -1.99,
+   "worst_drop": -0.702,
+   "pct_days_traded": 0.6
+  }
+ },
+ "spy_same_days": {
+  "full_sharpe_total": 0.89,
+  "corr_with_strategy": -0.09
+ },
+ "corr_with_fund": -0.11
+}

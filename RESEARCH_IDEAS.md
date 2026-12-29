@@ -134,6 +134,27 @@ only part of the volume, so a first test is indicative only; a longer
 consolidated minute history is paid. Costs per trade matter a lot (daily round
 trips). Every band width and sizing cap tried goes into the trial count.
 
+**Result, 2026-12-29.** `scripts/research/intraday_breakout_test.py`, results
+in `data_cache/intraday_breakout_test.json`. Better data than expected: Alpaca's
+free tier serves consolidated (SIP) 30-minute SPY bars from 2016. The paper's
+rules unchanged (one trial), filled at the next bar's open, idle cash in T-bills:
+- 2016 to May 2024 (overlaps the paper's own sample): 16.9%/yr, vol 14.7%,
+  Sharpe 1.14, worst drop -30%.
+- **After publication (May 2024 to Dec 2026): 5.4%/yr, Sharpe 0.43, t-stat 0.7,
+  worst drop -23%.** Not distinguishable from zero, though 2.5 years is short.
+- Costs decide everything: it trades about 2 round trips at 2 to 4x leverage on
+  60% of days. At the paper's costs (about 0.08 bp per side, realistic for SPY
+  at our size) it works before publication; at 1 bp per side the post-publication
+  result is -6.0%/yr, at 2 bp -16.9%/yr. Break-even is about 0.5 bp per side.
+- Correlation with SPY -0.09, with the fund -0.11 (genuinely different).
+
+**Verdict: do not add now.** The edge shrank by about two thirds after
+publication and is not statistically significant, and it is fragile to costs.
+It also cannot run on current infrastructure: it needs a decision every 30
+minutes during market hours, and GitHub Actions starts runs hours late. If
+revisited: shadow-track it on paper on an always-on machine for 6 months
+before any capital, judged on post-publication data only.
+
 ## 4. Carried over from earlier discussions
 
 - Drop the pairs sleeve: now required, the 2026-12-29 independent review showed
