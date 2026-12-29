@@ -7,6 +7,7 @@ data_cache/
 !data_cache/KILL_SWITCH
 !data_cache/fills.jsonl
 !data_cache/orders_sent.jsonl
+!data_cache/spy_sanity.json
 __pycache__/
 external/
 node_modules/

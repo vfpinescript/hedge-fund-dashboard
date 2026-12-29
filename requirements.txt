@@ -9,3 +9,4 @@ scikit-learn==1.9.0
 requests==2.34.2
 certifi==2026.7.22
 yfinance==1.7.0
+lxml==6.1.2

@@ -1,0 +1,48 @@
+name: Data sanity check (SPY vs live references)
+
+# Weekly: compares the SPY total returns our backtests use with the S&P 500
+# Total Return index, NYU Stern (Damodaran) annual returns and Alpaca's SPY
+# bars, all fetched live. Fails (and emails) if any year is off by more than
+# the tolerance in scripts/check_spy.py. A source that is down is reported as
+# UNAVAILABLE and does not fail the run.
+
+on:
+  schedule:
+    - cron: "23 6 * * 0"      # Sundays 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ALPACA_API_KEY_ID: ${{ secrets.ALPACA_API_KEY_ID }}
+      ALPACA_API_SECRET_KEY: ${{ secrets.ALPACA_API_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Compare SPY with live references
+        id: check
+        continue-on-error: true
+        run: python scripts/check_spy.py
+
+      - name: Commit report
+        if: always()
+        run: |
+          git config user.name  "data-check"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f data_cache/spy_sanity.json || true
+          git diff --staged --quiet || git commit -m "chore: SPY data sanity report [skip ci]"
+          git pull --rebase --autostash || true
+          git push || echo "push skipped"
+
+      - name: Fail the run when the data check failed (triggers GitHub email)
+        if: steps.check.outcome == 'failure'
+        run: exit 1
