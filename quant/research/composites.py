@@ -534,11 +534,12 @@ def vol_harvest_basket(bars=BARS):
 
 # --- registry (pre-registered; run_all reports every one) ---------------------
 def fund_allocator(bars=BARS):
-    """The whole fund: equal-risk blend of trend, risk parity, vol-managed tech and
-    the shortable dual-class pairs at a 10% vol target, rebuilt monthly from past
-    data only (walk-forward). See quant/research/allocator.py."""
+    """The whole fund: equal-risk blend of trend, risk parity and vol-managed tech
+    at a 10% vol target, replaying the live book every day from past data only,
+    with costs, borrow and T-bill interest on cash (total return). See
+    quant/research/allocator.py."""
     from .allocator import backtest
-    strat = backtest()
+    strat = backtest(excess=False)
     return strat, _spy_bench(strat.index)
 
 

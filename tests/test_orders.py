@@ -14,7 +14,11 @@ def _orders(p, sym):
     return [o for o in p["orders"] if o["symbol"] == sym]
 
 
-def test_pair_dropped_when_one_leg_cannot_be_shorted(fake):
+def test_pair_dropped_when_one_leg_cannot_be_shorted(fake, monkeypatch):
+    # the pairs sleeve is out of the fund (2026-12-29) but the both-legs-or-neither
+    # safety rule stays, in case a pair is ever added back
+    from quant.research import allocator
+    monkeypatch.setattr(allocator, "LIVE_PAIRS", [("GEF", "GEF-B", 20.0, 1.0)])
     a = fake(prices={"GEF": 50, "GEF.B": 50, "SPY": 500}, unshortable={"GEF.B"})
     p = fund.plan(a, _book({"GEF": 0.1, "GEF-B": -0.1, "SPY": 0.2}))
     assert not _orders(p, "GEF") and not _orders(p, "GEF.B")     # no naked half-pair

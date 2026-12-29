@@ -1,0 +1,87 @@
+{
+ "as_of": "2026-12-29",
+ "fund": {
+  "cagr": 0.06419025437649761,
+  "vol": 0.08105938785745265,
+  "sharpe": 0.5795413778964089,
+  "max_dd": -0.18174760099888188,
+  "days": 5493
+ },
+ "trials": {
+  "raw_trials": 2352,
+  "used_for_correlation": 2310,
+  "distinct_assets_in_correlation": 210,
+  "participation_ratio": 67,
+  "n_for_95pct_variance": 740,
+  "effective_trials": 740,
+  "window_years": 10,
+  "sharpe_dispersion_ann": 0.8677942155275372,
+  "note": "Lower bound: parameter variants explored in chat sessions and since-deleted strategies are not in the code and can't be counted."
+ },
+ "dsr": {
+  "old_35_composites": {
+   "n": 35,
+   "dsr": 0.0,
+   "verdict": "likely overfit",
+   "sharpe_needed_ann": 1.85
+  },
+  "effective_trials": {
+   "n": 740,
+   "dsr": 0.0,
+   "verdict": "likely overfit",
+   "sharpe_needed_ann": 2.75
+  },
+  "raw_trials": {
+   "n": 2352,
+   "dsr": 0.0,
+   "verdict": "likely overfit",
+   "sharpe_needed_ann": 3.03
+  }
+ },
+ "costs": {
+  "x1": {
+   "cagr": 0.06419025437649761,
+   "vol": 0.08105938785745265,
+   "sharpe": 0.5795413778964089,
+   "max_dd": -0.18174760099888188,
+   "days": 5493
+  },
+  "x2": {
+   "cagr": 0.050889637576905455,
+   "vol": 0.08107968475211716,
+   "sharpe": 0.42430544244094703,
+   "max_dd": -0.2029407808902357,
+   "days": 5493
+  },
+  "x3": {
+   "cagr": 0.03776222957052333,
+   "vol": 0.08110643886568455,
+   "sharpe": 0.26922433594310796,
+   "max_dd": -0.23094707787900937,
+   "days": 5493
+  }
+ },
+ "stability": {
+  "split_date": "2016-01-26",
+  "trend": {
+   "first_half": 0.51,
+   "second_half": -0.04
+  },
+  "rp": {
+   "first_half": 0.66,
+   "second_half": 0.35
+  },
+  "voltech": {
+   "first_half": 0.42,
+   "second_half": 0.93
+  },
+  "FUND": {
+   "first_half": 0.7,
+   "second_half": 0.46
+  }
+ },
+ "lockbox": {
+  "status": "VOID: strategy code changed after freeze",
+  "frozen_on": "2026-12-20"
+ }
+}

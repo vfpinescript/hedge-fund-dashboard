@@ -1,12 +1,11 @@
 {
- "frozen_on": "2026-12-20",
- "code_hash": "1568f91e51249eaa",
+ "frozen_on": "2026-12-29",
+ "code_hash": "be33eb738685978a",
  "members": {
   "fund_allocator": "the live fund (alpaca/fund.py on MAIN)",
   "trend": "diversified trend sleeve",
   "rp": "risk parity sleeve",
-  "voltech": "vol-managed tech sleeve",
-  "pairs": "GOOGL/GOOG + GEF/GEF-B"
+  "voltech": "vol-managed tech sleeve"
  },
  "not_shortable": [
   "FXE",
