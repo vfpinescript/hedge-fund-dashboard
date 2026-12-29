@@ -91,3 +91,11 @@ def test_send_logs_every_order_sells_first(state, fake):
     ("buy", 99, 100, -100.0), ("sell", 100, 100, 0.0), ("buy", 100, None, None)])
 def test_cost_sign_convention(side, fill, ref, expected):
     assert _bps(side, fill, ref) == expected
+
+
+def test_closed_market_prices_off_last_trade(fake, monkeypatch):
+    monkeypatch.setattr(execution, "STYLE", "limit")
+    a = fake(prices={"SPY": 100}, quotes={"SPY": {"bid": 1.0, "ask": 500.0}})
+    t = execution.build(a, [{"symbol": "SPY", "side": "sell", "qty": 2}],
+                        clock={"is_open": False, "next_close": "2030-01-01T16:00:00-05:00"})
+    assert t[0]["ref_price"] == 100 and t[0]["limit_price"] == pytest.approx(99.8, abs=0.01)

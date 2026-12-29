@@ -1,4 +1,5 @@
 """Kill switch, drawdown limit, heartbeat: the controls that stop trading."""
+import pytest
 import json
 
 from alpaca import guard
@@ -53,3 +54,22 @@ def test_drawdown_counts_only_from_dd_since(fake, monkeypatch):
     assert peak == 43_800 and round(dd, 4) == round(43_000 / 43_800 - 1, 4)
     monkeypatch.setattr(guard, "DD_SINCE", "")
     assert guard.drawdown_from_peak(a)[1] == 50_000
+
+
+def test_late_run_queues_for_next_open(state, fake, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from alpaca import fund
+    monkeypatch.setattr(fund, "DRY_RUN", False)
+    a = fake()
+    a.orders = lambda **k: []
+    soon = (datetime.now(timezone.utc) + timedelta(hours=10)).isoformat()
+    far = (datetime.now(timezone.utc) + timedelta(hours=200)).isoformat()
+    monkeypatch.setattr(fund, "account", lambda: a)
+    monkeypatch.setattr(fund, "plan", lambda a_, book=None: {"orders": []})
+    monkeypatch.setattr(fund, "trading_halted", lambda a_: None)
+    import alpaca.execution as ex
+    monkeypatch.setattr(ex, "send", lambda *x, **k: [])
+    a.clock = lambda: {"is_open": False, "next_open": soon, "next_close": soon}
+    assert fund.execute()["queued_for_next_open"] == pytest.approx(10, abs=0.1)
+    a.clock = lambda: {"is_open": False, "next_open": far, "next_close": far}
+    assert "too far" in fund.execute()["note"]

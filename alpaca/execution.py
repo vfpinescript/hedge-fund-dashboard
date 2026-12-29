@@ -50,8 +50,11 @@ def build(a, orders: list, clock: dict | None = None) -> list:
     clock = clock or a.clock()
     auction_ok = STYLE == "close" and _minutes_to_close(clock) > MOC_CUTOFF_MIN
     tickets = []
+    closed = clock.get("is_open") is False
     for o in orders:
-        q = a.latest_quote(o["symbol"]) or {}
+        # outside the session quotes are thin or empty: price queued orders
+        # off the last trade (the close) instead
+        q = {} if closed else (a.latest_quote(o["symbol"]) or {})
         last = a.latest_trade(o["symbol"])
         mid = (q["bid"] + q["ask"]) / 2 if q else last
         if not mid:

@@ -32,6 +32,9 @@ from settings import setting  # noqa: E402
 KEY_ENV = setting("fund", "key_env", env="FUND_KEY_ENV", default="ALPACA_API_KEY_ID")
 SECRET_ENV = setting("fund", "secret_env", env="FUND_SECRET_ENV", default="ALPACA_API_SECRET_KEY")
 MIN_TRADE_DOLLARS = float(setting("fund", "min_trade_dollars", env="FUND_MIN_TRADE", default=100))
+# a run that starts after the close still queues its day limit orders for the
+# next open, unless that open is more than this many hours away
+QUEUE_MAX_HOURS = float(setting("fund", "queue_max_hours", env="FUND_QUEUE_MAX_HOURS", default=90))
 
 
 def account() -> Alpaca:
@@ -108,8 +111,19 @@ def execute(a: Alpaca | None = None) -> dict:
         return p
     clock = a.clock()
     if not clock.get("is_open"):
-        p.update(dry_run=False, submitted=[], note="market closed, nothing sent")
-        return p
+        # GitHub often starts scheduled runs hours late, after the close. Day
+        # limit orders sent now are queued by Alpaca for the next session, so
+        # send them unless the next open is far away (long holiday break).
+        from datetime import datetime, timezone
+        try:
+            gap_h = (datetime.fromisoformat(clock["next_open"])
+                     - datetime.now(timezone.utc)).total_seconds() / 3600
+        except Exception:
+            gap_h = None
+        if gap_h is None or gap_h > QUEUE_MAX_HOURS:
+            p.update(dry_run=False, submitted=[], note="market closed, next open too far, nothing sent")
+            return p
+        p["queued_for_next_open"] = round(gap_h, 1)
     from alpaca.execution import build, send
     # cancel our own still-open orders (e.g. this morning's closing-auction
     # orders) first, so a second run replaces them instead of doubling them
