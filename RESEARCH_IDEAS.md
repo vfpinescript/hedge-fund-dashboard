@@ -48,8 +48,42 @@ tried is added to the DSR trial count; keep it only if it beats the plain
 value ranking after costs. A smaller side idea: k-means on market features to
 label regimes (calm, stressed, trending) as a risk signal, tested the same way.
 
-## 2. Carried over from earlier discussions
+## 2. Yen carry-trade stress test (added 2026-12-29)
 
-- Drop the pairs sleeve (about 0.2%/yr, eats gross capacity) and re-freeze.
+**Origin.** Video on the August 2024 yen carry unwind (Bank of Japan hike in
+late July 2024, yen up about 11%, VIX spike on 2024-08-05).
+
+**Why it matters here.** The fund's planned book was short the yen (FXY, about
+$6,000 on 2026-12-29): the same direction as the carry trade, so a sudden yen
+jump hits it directly.
+
+**The test.** After the backtest fix (simulate the live book), replay
+July to August 2024 and other yen spikes (2008, 2016) for the fund and for the
+FX positions alone. If the loss is large, consider a cap on any single
+currency short, decided before looking at forward results.
+
+**Not a signal.** "Two of three conditions are present" is one event, not a
+tested rule; no trading on it.
+
+## 3. Intraday breakout with volatility sizing (added 2026-12-29)
+
+**Origin.** Zarattini, Aziz and Barbon (2024), "Beat the Market": a noise band
+around the open, trade breakouts out of it, flat by the close, size by recent
+volatility (up to 4x). Related to the existing
+`quant/research/strategies/vwap_daytrading.py` (same authors, 2023).
+
+**Lesson already taken.** Most of the headline dollar gain came from leverage
+(up to 4x), not better trades, and the worst drop doubled. Judge it on
+risk-adjusted numbers (Sharpe above T-bills, DSR), never final dollars.
+
+**What it needs.** Minute bars. Alpaca's free IEX feed starts 2020-07 and sees
+only part of the volume, so a first test is indicative only; a longer
+consolidated minute history is paid. Costs per trade matter a lot (daily round
+trips). Every band width and sizing cap tried goes into the trial count.
+
+## 4. Carried over from earlier discussions
+
+- Drop the pairs sleeve: now required, the 2026-12-29 independent review showed
+  its edge disappears with a one-day delay (same-close artifact). Fix in progress.
 - Low-turnover ETF sleeve (cost stress showed Sharpe 0.39 at costs x2).
 - Validation page on the dashboard (DSR, cost stress, lockbox progress).
