@@ -1,26 +1,17 @@
 {
- "as_of": "2026-12-30T02:00:48+00:00",
+ "as_of": "2026-12-31T01:49:30+00:00",
  "kill_switch": null,
  "paused": false,
  "accounts": [
   {
    "account": "MAIN",
-   "issues": [
-    "out of sync with its strategy: 138% of equity would need to trade"
-   ],
-   "equity": 43770.51,
+   "issues": [],
+   "equity": 43668.48,
    "peak": 43797.51,
-   "drawdown": -0.0006,
-   "drift": 1.38,
+   "drawdown": -0.0029,
+   "drift": 0.002,
    "pending_trades": [
-    "sell DBA $3,283",
-    "buy DBC $4,405",
-    "sell EEM $340",
-    "sell EWJ $448",
-    "sell FXI $625",
-    "sell FXY $7,149",
-    "buy GLD $1,126",
-    "buy HYG $3,202"
+    "buy TLT $106"
    ],
    "heartbeat": "3h ago, ok, live"
   },
@@ -35,20 +26,18 @@
    "heartbeat": "retired, not checked (no keys configured)"
   }
  ],
- "alerts": [
-  "MAIN: out of sync with its strategy: 138% of equity would need to trade"
- ],
+ "alerts": [],
  "execution": {
   "n": 40,
-  "notional": 133783,
+  "notional": 86778,
   "assumed_bps": 5.0,
-  "avg_cost_vs_close_bps": -6.3,
-  "avg_cost_vs_decision_bps": null,
+  "avg_cost_vs_close_bps": 5.4,
+  "avg_cost_vs_decision_bps": -10.3,
   "by_route": {
    "market (day)": {
-    "n": 27,
-    "notional": 128814,
-    "avg_cost_bps": -6.1
+    "n": 3,
+    "notional": 20742,
+    "avg_cost_bps": 6.3
    },
    "closing auction": {
     "n": 5,
@@ -56,58 +45,58 @@
     "avg_cost_bps": 0.5
    },
    "limit (day)": {
-    "n": 8,
-    "notional": 2144,
-    "avg_cost_bps": -31.5
+    "n": 32,
+    "notional": 63211,
+    "avg_cost_bps": 5.3
    }
   },
   "worst": [
    {
-    "account": "ALPACA3",
-    "symbol": "IWM",
-    "side": "sell",
-    "filled_at": "2026-10-08T15:02:22.192026Z",
-    "fill": 275.132,
-    "close": 277.505,
-    "cost_vs_close_bps": 85.51
-   },
-   {
-    "account": "ALPACA2",
-    "symbol": "QQQ",
-    "side": "sell",
-    "filled_at": "2026-10-07T15:01:24.346096Z",
-    "fill": 753.946,
-    "close": 757.74,
-    "cost_vs_close_bps": 50.07
-   },
-   {
-    "account": "ALPACA2",
-    "symbol": "SPY",
-    "side": "sell",
-    "filled_at": "2026-10-07T15:01:24.141168Z",
-    "fill": 774.002,
-    "close": 777.15,
-    "cost_vs_close_bps": 40.51
-   },
-   {
-    "account": "ALPACA3",
-    "symbol": "DIA",
-    "side": "sell",
-    "filled_at": "2026-10-07T15:01:29.021005Z",
-    "fill": 508.986,
-    "close": 510.99,
-    "cost_vs_close_bps": 39.22
+    "account": "MAIN",
+    "symbol": "SMH",
+    "side": "buy",
+    "filled_at": "2026-12-30T14:34:17.161307Z",
+    "fill": 444.858,
+    "close": 437.545,
+    "cost_vs_close_bps": 167.14
    },
    {
     "account": "MAIN",
-    "symbol": "FXA",
-    "side": "sell",
-    "filled_at": "2026-10-07T15:01:23.802672Z",
-    "fill": 68.84,
-    "close": 69.08,
-    "cost_vs_close_bps": 34.74
+    "symbol": "SPY",
+    "side": "buy",
+    "filled_at": "2026-12-30T14:30:25.167164Z",
+    "fill": 736.79,
+    "close": 729.58,
+    "cost_vs_close_bps": 98.82
+   },
+   {
+    "account": "MAIN",
+    "symbol": "QQQ",
+    "side": "buy",
+    "filled_at": "2026-12-30T14:34:50.897363Z",
+    "fill": 675.578,
+    "close": 669.51,
+    "cost_vs_close_bps": 90.63
+   },
+   {
+    "account": "MAIN",
+    "symbol": "XLK",
+    "side": "buy",
+    "filled_at": "2026-12-30T14:35:10.978518Z",
+    "fill": 166.604457,
+    "close": 165.35,
+    "cost_vs_close_bps": 75.87
+   },
+   {
+    "account": "MAIN",
+    "symbol": "GLD",
+    "side": "buy",
+    "filled_at": "2026-12-30T14:32:35.826667Z",
+    "fill": 324.176878,
+    "close": 322.21,
+    "cost_vs_close_bps": 61.04
    }
   ]
  },
- "status": "ALERT"
+ "status": "OK"
 }
