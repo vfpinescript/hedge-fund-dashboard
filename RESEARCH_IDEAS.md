@@ -185,6 +185,46 @@ beat holding the asset after costs; the two effects that persist are already in
 the fund. Adds 4,620 to the project trial count (recorded here; the fund's DSR
 was already 0.0, so this does not change any decision).
 
+## 6. Qlib machine-learning stock picking (2026-12-31)
+
+`scripts/research/qlib_stock_test.py`, results in `data_cache/qlib_stock_test.json`.
+Microsoft Qlib's flagship benchmark moved to US large caps: the 158 Alpha158
+price and volume signals (ported formula by formula from Qlib's source and
+spot-checked), gradient-boosted trees (LightGBM's algorithm, scikit-learn
+version, one fixed setting), and Qlib's TopkDropout book (hold 50, swap the
+5 weakest each day). Walk-forward: each year's model is trained only on
+earlier years and tested blind, 2019 to 2026. Signal at today's close, traded
+at tomorrow's close; 5 bp per side, stressed at 10 and 20. Data: Alpaca daily
+bars for today's 502 S&P 500 members (Qlib's own US file is a third-party
+copy that stops around 2020, so it was not used).
+
+Data fix found on the way: Alpaca stitches together different companies that
+shared a ticker (SN showed +11,600% in one day in 2023). Rule, set before the
+rerun: a daily move above +100% ends that ticker's earlier history (EXE, MRNA,
+SN); 17 other single-day moves beyond 50% (unadjusted spin-offs) are dropped.
+
+- **The signal is real but tiny.** Average daily rank correlation between
+  predictions and outcomes (IC) 0.009, t 3.7, right on 53% of days. Qlib
+  reports roughly 0.04 to 0.05 on Chinese large caps: US large caps are far
+  more efficient. Flat in 2021 to 2023.
+- **Headline looks great, and is mostly survivorship.** 27.8%/yr after costs vs
+  SPY 16.3%, but the equal-weight portfolio of the same survivors made 19.8%
+  doing nothing. That is the fair yardstick.
+- **Above the same survivors: +7.8%/yr at 5 bp (t 1.9), +5.1% at 10 bp, zero at
+  20 bp.** Turnover is about 50 times a year, so costs decide it.
+- **Half of that is just extra market risk.** The book's beta to its benchmark
+  is 1.25 (vol 27% vs 20%, worst fall -52% vs -38%). Market-adjusted edge:
+  +4.0%/yr, t 1.0, not distinguishable from zero.
+- Overfitting score (DSR) 0.11 at the house trial count, 0.92 even as a single
+  trial; both under the 0.95 bar. Correlation with the fund: 0.03 (it would
+  diversify, if it worked).
+
+**Verdict: not added.** A genuine but weak signal that does not survive an
+honest benchmark, market adjustment and realistic costs at this account size.
+What would change it: point-in-time index membership (to remove survivorship)
+and a cheaper rebalance (weekly instead of daily) as a new, separately counted
+trial. Adds 1 to the trial count.
+
 ## 4. Carried over from earlier discussions
 
 - Drop the pairs sleeve: now required, the 2026-12-29 independent review showed
