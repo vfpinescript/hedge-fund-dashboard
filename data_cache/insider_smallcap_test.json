@@ -1,0 +1,256 @@
+{
+ "as_of": "2027-01-01",
+ "universe": "every company with a qualifying insider buy, $50M to $2B at the time, delisted included",
+ "period": "2016-04-06 to 2026-03-31",
+ "funnel": {
+  "buy_filings": 63649,
+  "with_size_data": 49970,
+  "small_cap_with_prices": 27010,
+  "liquid_enough": 22955,
+  "tickers_later_delisted_or_renamed": 1332
+ },
+ "rules": {
+  "cap_range": [
+   50000000.0,
+   2000000000.0
+  ],
+  "min_price": 2.0,
+  "min_median_dollar_volume": 250000,
+  "hold_days": 63,
+  "min_names": 5,
+  "cost_bp": 25.0
+ },
+ "iwm": {
+  "ann": 0.1002,
+  "vol": 0.2286,
+  "sharpe": 0.53,
+  "t": 1.68,
+  "max_dd": -0.4127,
+  "days": 2511
+ },
+ "variants": {
+  "primary_63d": {
+   "filings": 22955,
+   "tickers": 2874,
+   "avg_names_held": 266.8,
+   "pct_days_in_iwm": 0.0,
+   "delisted_exits": 64,
+   "avg_daily_turnover": 0.038,
+   "total_25bp": {
+    "ann": 0.0881,
+    "vol": 0.267,
+    "sharpe": 0.45,
+    "t": 1.42,
+    "max_dd": -0.5318,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp": {
+    "ann": -0.0052,
+    "vol": 0.0875,
+    "sharpe": -0.02,
+    "t": -0.05,
+    "max_dd": -0.2511,
+    "days": 2511
+   },
+   "dsr_active_at_house_trials": 0.001,
+   "psr_active_single_trial": 0.284,
+   "active_vs_iwm_50bp": {
+    "ann": -0.0271,
+    "vol": 0.0875,
+    "sharpe": -0.27,
+    "t": -0.85,
+    "max_dd": -0.3265,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp_delist_minus30": {
+    "ann": -0.0116,
+    "vol": 0.0876,
+    "sharpe": -0.09,
+    "t": -0.28,
+    "max_dd": -0.2791,
+    "days": 2511
+   },
+   "active_vs_iwm_gross": {
+    "ann": 0.0171,
+    "vol": 0.0875,
+    "sharpe": 0.24,
+    "t": 0.75,
+    "max_dd": -0.2056,
+    "days": 2511
+   }
+  },
+  "hold_21d": {
+   "filings": 22955,
+   "tickers": 2874,
+   "avg_names_held": 103.9,
+   "pct_days_in_iwm": 0.0,
+   "delisted_exits": 27,
+   "avg_daily_turnover": 0.153,
+   "total_25bp": {
+    "ann": 0.0208,
+    "vol": 0.2728,
+    "sharpe": 0.21,
+    "t": 0.67,
+    "max_dd": -0.5906,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp": {
+    "ann": -0.0671,
+    "vol": 0.1068,
+    "sharpe": -0.6,
+    "t": -1.88,
+    "max_dd": -0.5467,
+    "days": 2511
+   },
+   "dsr_active_at_house_trials": 0.0,
+   "psr_active_single_trial": 0.008
+  },
+  "cluster_63d": {
+   "filings": 6902,
+   "tickers": 1465,
+   "avg_names_held": 75.5,
+   "pct_days_in_iwm": 0.0,
+   "delisted_exits": 19,
+   "avg_daily_turnover": 0.046,
+   "total_25bp": {
+    "ann": 0.1001,
+    "vol": 0.2846,
+    "sharpe": 0.48,
+    "t": 1.51,
+    "max_dd": -0.5971,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp": {
+    "ann": 0.0078,
+    "vol": 0.1157,
+    "sharpe": 0.13,
+    "t": 0.4,
+    "max_dd": -0.3375,
+    "days": 2511
+   },
+   "dsr_active_at_house_trials": 0.003,
+   "psr_active_single_trial": 0.451
+  },
+  "ceo_cfo_63d": {
+   "filings": 6401,
+   "tickers": 1787,
+   "avg_names_held": 103.2,
+   "pct_days_in_iwm": 0.0,
+   "delisted_exits": 24,
+   "avg_daily_turnover": 0.045,
+   "total_25bp": {
+    "ann": 0.0741,
+    "vol": 0.2798,
+    "sharpe": 0.4,
+    "t": 1.25,
+    "max_dd": -0.5368,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp": {
+    "ann": -0.0163,
+    "vol": 0.106,
+    "sharpe": -0.1,
+    "t": -0.32,
+    "max_dd": -0.3265,
+    "days": 2511
+   },
+   "dsr_active_at_house_trials": 0.0,
+   "psr_active_single_trial": 0.2
+  },
+  "big_100k_63d": {
+   "filings": 10988,
+   "tickers": 2279,
+   "avg_names_held": 153.2,
+   "pct_days_in_iwm": 0.0,
+   "delisted_exits": 40,
+   "avg_daily_turnover": 0.042,
+   "total_25bp": {
+    "ann": 0.0817,
+    "vol": 0.2778,
+    "sharpe": 0.42,
+    "t": 1.33,
+    "max_dd": -0.544,
+    "days": 2511
+   },
+   "active_vs_iwm_25bp": {
+    "ann": -0.0091,
+    "vol": 0.098,
+    "sharpe": -0.04,
+    "t": -0.14,
+    "max_dd": -0.2961,
+    "days": 2511
+   },
+   "dsr_active_at_house_trials": 0.0,
+   "psr_active_single_trial": 0.255
+  }
+ },
+ "primary_active_by_year": {
+  "2016": 0.0465,
+  "2017": 0.0201,
+  "2018": -0.0141,
+  "2019": 0.0051,
+  "2020": 0.0458,
+  "2021": -0.0179,
+  "2022": -0.0875,
+  "2023": -0.0123,
+  "2024": 0.0245,
+  "2025": -0.0293,
+  "2026": -0.0256
+ },
+ "primary_total_by_year": {
+  "2016": 0.3088,
+  "2017": 0.1691,
+  "2018": -0.1231,
+  "2019": 0.2562,
+  "2020": 0.2108,
+  "2021": 0.1252,
+  "2022": -0.2773,
+  "2023": 0.146,
+  "2024": 0.1358,
+  "2025": 0.0912,
+  "2026": -0.0161
+ },
+ "iwm_by_year": {
+  "2016": 0.2538,
+  "2017": 0.146,
+  "2018": -0.1115,
+  "2019": 0.2542,
+  "2020": 0.2023,
+  "2021": 0.1433,
+  "2022": -0.2048,
+  "2023": 0.1683,
+  "2024": 0.1138,
+  "2025": 0.1266,
+  "2026": 0.0093
+ },
+ "primary_beta_adjusted_vs_iwm": {
+  "beta": 1.11,
+  "alpha_ann": -0.0125,
+  "alpha_t": -0.47
+ },
+ "event_study_vs_iwm_gross": {
+  "5d": {
+   "mean_car": 0.0027,
+   "median_car": 0.0,
+   "hit_rate": 0.501,
+   "events": 22915,
+   "t_monthly": 2.62
+  },
+  "21d": {
+   "mean_car": 0.0061,
+   "median_car": -0.0001,
+   "hit_rate": 0.499,
+   "events": 22640,
+   "t_monthly": 1.5
+  },
+  "63d": {
+   "mean_car": 0.0161,
+   "median_car": 0.0029,
+   "hit_rate": 0.508,
+   "events": 22484,
+   "t_monthly": 1.63
+  }
+ },
+ "house_trials": 751,
+ "corr_primary_active_with_fund": -0.074
+}

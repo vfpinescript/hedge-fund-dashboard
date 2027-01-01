@@ -256,6 +256,37 @@ filings became instantly public. What would change it: a small-cap universe
 with delisted stocks included (needs a price source with dead tickers), as a
 new, separately counted trial. Adds 5 to the trial count (now 746).
 
+## 8. Insider buying in small caps, survivorship-free (2027-01-01)
+
+`scripts/research/insider_smallcap_test.py`, results in `data_cache/insider_smallcap_test.json`.
+The fair test of section 7's open question. The same buy filter, applied to
+EVERY company, 2016 to Q1 2026. No survivorship: the ticker is the one on
+the filing at the time, and Alpaca keeps delisted stocks (Bed Bath & Beyond,
+SVB, First Republic, Rite Aid checked). Size at the time: the price the
+insider paid x shares outstanding from the company's last SEC filing ended
+60+ days earlier. Small cap = $50M to $2B, price $2+, at least $250k traded a
+day. Held 63 days, equal weight, 25 bp per side (stressed at 50), measured
+against IWM (the Russell 2000 fund). 22,955 buys in 2,874 companies, about
+267 names held on an average day.
+
+- **Insiders do know something, but only a little.** Average return above IWM
+  after a buy: +0.3% after 5 days (t 2.6), +0.6% after 21 (t 1.5), +1.6%
+  after 63 (t 1.6). But the median is about zero and only 50.8% beat IWM: the
+  average comes from a few big winners.
+- **Not enough to pay for trading.** Before costs +1.7%/yr above IWM (t 0.8);
+  after 25 bp -0.5%/yr; after 50 bp -2.7%/yr; with a -30% charge on the 64
+  delistings -1.2%/yr. Market-adjusted (beta 1.11): -1.3%/yr, t -0.5.
+- **Variants all fail:** 21-day hold -6.7%/yr (costs), cluster buys +0.8%,
+  CEO/CFO -1.6%, $100k+ -0.9%; none distinguishable from zero.
+- 2022 was the worst year (-8.8% vs IWM). DSR 0.001 at the house count (751);
+  0.28 even as a single trial. Correlation with the fund: -0.07.
+
+**Verdict: not added, and this closes the insider-buying idea for the fund.**
+The effect exists in small caps before costs, exactly as the literature says,
+but it has shrunk to about what it costs to trade small caps. A bot that
+collects insider filings would gather a real signal that does not pay. Adds 5
+to the trial count (now 751).
+
 ## 4. Carried over from earlier discussions
 
 - Drop the pairs sleeve: now required, the 2026-12-29 independent review showed
