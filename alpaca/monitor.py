@@ -67,15 +67,33 @@ def _drift(name: str, a: Alpaca, equity: float) -> tuple[float | None, list]:
     except Exception as e:
         return None, [f"plan failed: {str(e)[:80]}"]
     px = {p["symbol"]: float(p["current_price"]) for p in a.positions()}
-    notional, legs = 0.0, []
+    # Orders already queued by the rebalancer (late GitHub runs queue day
+    # orders for the next open) count as done: netting them out stops a false
+    # "out of sync" alert between a late run and the next morning's fills.
+    need = {}
     for o in orders:
         sym = o["symbol"].replace("/", "")
-        price = px.get(sym) or a.latest_trade(o["symbol"].replace("/", ""))
+        need[sym] = need.get(sym, 0.0) + (1 if o["side"] == "buy" else -1) * abs(float(o["qty"]))
+    if name == "MAIN":
+        try:
+            for o in a.orders(status="open", limit=500):
+                if not str(o.get("client_order_id", "")).startswith("fund-"):
+                    continue
+                sym = o["symbol"].replace("/", "")
+                left = float(o.get("qty") or 0) - float(o.get("filled_qty") or 0)
+                need[sym] = need.get(sym, 0.0) - (1 if o["side"] == "buy" else -1) * left
+        except Exception:
+            pass
+    notional, legs = 0.0, []
+    for sym, q in need.items():
+        if abs(q) < 1e-9:
+            continue
+        price = px.get(sym) or a.latest_trade(sym)
         if not price:
             continue
-        usd = abs(float(o["qty"])) * float(price)
+        usd = abs(q) * float(price)
         notional += usd
-        legs.append(f"{o['side']} {sym} ${usd:,.0f}")
+        legs.append(f"{'buy' if q > 0 else 'sell'} {sym} ${usd:,.0f}")
     return (notional / equity if equity else None), legs
 
 

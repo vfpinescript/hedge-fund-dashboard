@@ -40,6 +40,38 @@ def test_long_to_short_flip_is_two_orders(fake):
     assert [(o["side"], o["qty"]) for o in legs] == [("sell", 10.0), ("sell", 20.0)]
 
 
+def test_flip_closes_fractional_long_exactly_and_defers_the_short(fake):
+    # 2026-12-31: closing 42 of 42.916 HYG left 0.916 held, so Alpaca rejected
+    # the 103-share short. The close must be exact and the short must wait.
+    a = fake(equity=10_000, positions={"HYG": 42.916}, prices={"HYG": 75})
+    p = fund.plan(a, _book({"HYG": -0.5}))
+    close, open_ = _orders(p, "HYG")
+    assert (close["side"], close["qty"]) == ("sell", 42.916) and not close.get("after_close")
+    assert open_["side"] == "sell" and open_["after_close"] and open_["qty"] == int(open_["qty"])
+    assert fund._sendable(p) == [close]
+
+
+def test_exit_sells_exact_fractional_position(fake):
+    a = fake(positions={"USO": 1.8893}, prices={"USO": 130, "SPY": 500})
+    p = fund.plan(a, _book({"SPY": 0.1}))
+    assert _orders(p, "USO")[0]["qty"] == 1.8893
+
+
+def test_monitor_counts_queued_orders_as_done(fake, monkeypatch):
+    from alpaca import monitor
+    monkeypatch.setattr(monitor, "_plan_orders", lambda name, a: [
+        {"symbol": "SPY", "side": "buy", "qty": 10}, {"symbol": "TLT", "side": "sell", "qty": 5}])
+    queued = [{"symbol": "SPY", "side": "buy", "qty": "10", "filled_qty": "0",
+               "client_order_id": "fund-202612312234-SPY-0"},
+              {"symbol": "TLT", "side": "sell", "qty": "5", "filled_qty": "2",
+               "client_order_id": "fund-202612312234-TLT-1"},
+              {"symbol": "TLT", "side": "sell", "qty": "5", "filled_qty": "0",
+               "client_order_id": "manual-order"}]                      # not the fund's: ignored
+    a = fake(equity=10_000, prices={"SPY": 500, "TLT": 100}, open_orders=queued)
+    drift, legs = monitor._drift("MAIN", a, 10_000)
+    assert legs == ["sell TLT $200"] and drift == 0.02
+
+
 def test_positions_outside_the_book_are_closed(fake):
     a = fake(positions={"BTCUSD": 0.5}, prices={"BTCUSD": 60_000, "SPY": 500})
     p = fund.plan(a, _book({"SPY": 0.1}))

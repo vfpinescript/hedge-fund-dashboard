@@ -9,7 +9,8 @@ Safety: preview by default; refuses to trade when the kill switch is on or the
 account is past its drawdown limit (alpaca/guard.py); skips symbols Alpaca
 won't let us short; never trades crypto (the fund has none); logs a heartbeat
 for the watchdog. Shorts are whole shares (Alpaca rule) and a long-to-short
-flip is sent as two orders (close, then open).
+flip closes the whole position first; the opposite side opens on the next
+run, once flat (Alpaca rejects it while any of the old position remains).
 """
 from __future__ import annotations
 
@@ -80,21 +81,37 @@ def plan(a: Alpaca | None = None, book: dict | None = None) -> dict:
             want = -float(int(abs(want)))               # whole shares when short
         if abs(want - cur) * px < MIN_TRADE_DOLLARS and not (want == 0 and cur != 0):
             continue
+        # (signed qty, whole shares?, exact?, wait for the close to fill first?)
         legs = []
-        if cur > 0 > want or cur < 0 < want:            # flip: close, then open
-            legs.append((-cur, True))
-            legs.append((want, want < 0))
+        if cur > 0 > want or cur < 0 < want:
+            # flip: close the WHOLE position (fractional part included), then
+            # open the other side. Alpaca rejects the opening order while any
+            # of the old position is still held or still has a pending close,
+            # so the opening leg waits for the next run (execute() defers it).
+            legs.append((-cur, False, True, False))
+            legs.append((want, want < 0, False, True))
+        elif want == 0:                                 # exit: sell exactly what is held, no dust
+            legs.append((-cur, False, True, False))
         else:
-            legs.append((want - cur, want < 0 or cur < 0))
-        for d, whole in legs:
-            q = _qty(d, whole)
+            legs.append((want - cur, want < 0 or cur < 0, False, False))
+        for d, whole, exact, after_close in legs:
+            q = round(abs(d), 9) if exact else _qty(d, whole)
             if q > 0:
-                orders.append({"symbol": sym, "side": "buy" if d > 0 else "sell",
-                               "qty": q, "usd": round(q * px), "target_w": round(w, 4)})
+                o = {"symbol": sym, "side": "buy" if d > 0 else "sell",
+                     "qty": q, "usd": round(q * px), "target_w": round(w, 4)}
+                if after_close:
+                    o["after_close"] = True
+                orders.append(o)
     return {"equity": equity, "gross": book["gross"], "net": book["net"],
             "sleeve_budget": book["sleeve_budget"], "fund_scale": book["fund_scale"],
             "weights": weights, "n_orders": len(orders), "orders": orders,
             "skipped": skipped}
+
+
+def _sendable(p: dict) -> list:
+    """Orders to send now: the opening leg of a flip waits until the close has
+    filled (it is planned again on the next run, once the position is flat)."""
+    return [o for o in p["orders"] if not o.get("after_close")]
 
 
 def execute(a: Alpaca | None = None) -> dict:
@@ -103,7 +120,8 @@ def execute(a: Alpaca | None = None) -> dict:
     if DRY_RUN:
         from alpaca.execution import build
         p["dry_run"] = True
-        p["tickets"] = build(a, p["orders"])           # how they WOULD be sent
+        p["deferred"] = [o for o in p["orders"] if o.get("after_close")]
+        p["tickets"] = build(a, _sendable(p))          # how they WOULD be sent
         return p
     halt = trading_halted(a)
     if halt:
@@ -137,7 +155,8 @@ def execute(a: Alpaca | None = None) -> dict:
         a = account()                                    # fresh view after cancels
         p = plan(a)
     p["cancelled_stale"] = len(stale)
-    sent = send(a, build(a, p["orders"], clock), account="MAIN", tag="fund")
+    p["deferred"] = [o for o in p["orders"] if o.get("after_close")]
+    sent = send(a, build(a, _sendable(p), clock), account="MAIN", tag="fund")
     p.update(dry_run=False, submitted=sent)
     return p
 

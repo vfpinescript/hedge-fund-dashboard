@@ -25,7 +25,7 @@ class FakeAlpaca:
     """Just enough of alpaca.client.Alpaca for planning and order building."""
 
     def __init__(self, equity=10_000.0, positions=None, prices=None, unshortable=(),
-                 history=None, quotes=None, minutes_to_close=120):
+                 history=None, quotes=None, minutes_to_close=120, open_orders=None):
         self._equity = equity
         self._positions = positions or {}
         self._prices = prices or {}
@@ -33,6 +33,7 @@ class FakeAlpaca:
         self._history = history or []
         self._quotes = quotes or {}
         self._mtc = minutes_to_close
+        self._open = open_orders or []
         self.sent = []
 
     def account(self):
@@ -41,6 +42,9 @@ class FakeAlpaca:
     def positions(self):
         return [{"symbol": s, "qty": str(q), "current_price": str(self._prices[s])}
                 for s, q in self._positions.items()]
+
+    def orders(self, status="all", limit=50):
+        return list(self._open) if status in ("open", "all") else []
 
     def latest_trade(self, sym):
         return self._prices.get(sym)
