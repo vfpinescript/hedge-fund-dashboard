@@ -1,0 +1,190 @@
+{
+ "as_of": "2027-01-01",
+ "universe": "today's S&P 500 (survivors only), matched to SEC filings by CIK",
+ "period": "2016-04-06 to 2026-03-30",
+ "rules": {
+  "min_filing_value": 25000,
+  "hold_days": 63,
+  "min_names": 5,
+  "cost_bp": 5.0,
+  "entry": "close of the trading day after the first trading day after the filing date"
+ },
+ "equal_weight_survivors": {
+  "ann": 0.1761,
+  "vol": 0.1867,
+  "sharpe": 0.96,
+  "t": 3.04,
+  "max_dd": -0.3823,
+  "days": 2510
+ },
+ "variants": {
+  "primary_63d": {
+   "filings": 4638,
+   "stocks": 426,
+   "avg_names_held": 57.5,
+   "pct_days_fallback_to_universe": 0.0,
+   "avg_daily_turnover": 0.041,
+   "total_5bp": {
+    "ann": 0.1834,
+    "vol": 0.2079,
+    "sharpe": 0.91,
+    "t": 2.89,
+    "max_dd": -0.4246,
+    "days": 2510
+   },
+   "active_vs_equal_weight": {
+    "ann": 0.0092,
+    "vol": 0.0502,
+    "sharpe": 0.21,
+    "t": 0.66,
+    "max_dd": -0.088,
+    "days": 2510
+   },
+   "dsr_active_at_house_trials": 0.006,
+   "psr_active_single_trial": 0.555
+  },
+  "hold_21d": {
+   "filings": 4638,
+   "stocks": 426,
+   "avg_names_held": 21.9,
+   "pct_days_fallback_to_universe": 0.016,
+   "avg_daily_turnover": 0.161,
+   "total_5bp": {
+    "ann": 0.1561,
+    "vol": 0.2203,
+    "sharpe": 0.77,
+    "t": 2.43,
+    "max_dd": -0.4375,
+    "days": 2510
+   },
+   "active_vs_equal_weight": {
+    "ann": -0.0133,
+    "vol": 0.0785,
+    "sharpe": -0.13,
+    "t": -0.41,
+    "max_dd": -0.2693,
+    "days": 2510
+   },
+   "dsr_active_at_house_trials": 0.0,
+   "psr_active_single_trial": 0.175
+  },
+  "cluster_63d": {
+   "filings": 1361,
+   "stocks": 205,
+   "avg_names_held": 10.9,
+   "pct_days_fallback_to_universe": 0.053,
+   "avg_daily_turnover": 0.056,
+   "total_5bp": {
+    "ann": 0.1901,
+    "vol": 0.2402,
+    "sharpe": 0.85,
+    "t": 2.67,
+    "max_dd": -0.4729,
+    "days": 2510
+   },
+   "active_vs_equal_weight": {
+    "ann": 0.0164,
+    "vol": 0.1191,
+    "sharpe": 0.2,
+    "t": 0.62,
+    "max_dd": -0.2658,
+    "days": 2510
+   },
+   "dsr_active_at_house_trials": 0.005,
+   "psr_active_single_trial": 0.54
+  },
+  "ceo_cfo_63d": {
+   "filings": 805,
+   "stocks": 221,
+   "avg_names_held": 12.1,
+   "pct_days_fallback_to_universe": 0.023,
+   "avg_daily_turnover": 0.055,
+   "total_5bp": {
+    "ann": 0.1932,
+    "vol": 0.2389,
+    "sharpe": 0.86,
+    "t": 2.71,
+    "max_dd": -0.4723,
+    "days": 2510
+   },
+   "active_vs_equal_weight": {
+    "ann": 0.0198,
+    "vol": 0.1095,
+    "sharpe": 0.23,
+    "t": 0.74,
+    "max_dd": -0.2408,
+    "days": 2510
+   },
+   "dsr_active_at_house_trials": 0.008,
+   "psr_active_single_trial": 0.587
+  },
+  "big_100k_63d": {
+   "filings": 3145,
+   "stocks": 411,
+   "avg_names_held": 45.7,
+   "pct_days_fallback_to_universe": 0.0,
+   "avg_daily_turnover": 0.045,
+   "total_5bp": {
+    "ann": 0.1859,
+    "vol": 0.2139,
+    "sharpe": 0.9,
+    "t": 2.86,
+    "max_dd": -0.4296,
+    "days": 2510
+   },
+   "active_vs_equal_weight": {
+    "ann": 0.0121,
+    "vol": 0.0601,
+    "sharpe": 0.23,
+    "t": 0.73,
+    "max_dd": -0.1217,
+    "days": 2510
+   },
+   "dsr_active_at_house_trials": 0.007,
+   "psr_active_single_trial": 0.582
+  }
+ },
+ "primary_active_by_year": {
+  "2016": 0.0488,
+  "2017": -0.0177,
+  "2018": -0.0004,
+  "2019": -0.0004,
+  "2020": -0.0164,
+  "2021": -0.0033,
+  "2022": 0.0163,
+  "2023": 0.0503,
+  "2024": 0.0276,
+  "2025": 0.0112,
+  "2026": -0.0211
+ },
+ "primary_beta_adjusted": {
+  "beta_to_equal_weight": 1.08,
+  "alpha_ann": -0.0029,
+  "alpha_t": -0.19
+ },
+ "event_study_vs_equal_weight": {
+  "5d": {
+   "mean_car": -0.0007,
+   "hit_rate": 0.475,
+   "events": 3947,
+   "months": 123,
+   "t_monthly": -0.7
+  },
+  "21d": {
+   "mean_car": 0.0006,
+   "hit_rate": 0.479,
+   "events": 3908,
+   "months": 122,
+   "t_monthly": 0.38
+  },
+  "63d": {
+   "mean_car": 0.0071,
+   "hit_rate": 0.504,
+   "events": 3851,
+   "months": 120,
+   "t_monthly": 0.9
+  }
+ },
+ "house_trials": 746,
+ "corr_primary_active_with_fund": -0.016
+}

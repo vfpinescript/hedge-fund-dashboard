@@ -225,6 +225,37 @@ What would change it: point-in-time index membership (to remove survivorship)
 and a cheaper rebalance (weekly instead of daily) as a new, separately counted
 trial. Adds 1 to the trial count.
 
+## 7. Insider buying (2027-01-01)
+
+`scripts/research/insider_buying_test.py`, results in `data_cache/insider_buying_test.json`.
+The classic effect: company officers and directors buying their own stock
+with their own money on the open market. Data: the SEC's official bulk files
+of every Form 4 (free), 2016 to Q1 2026 (the SEC publishes them with a lag),
+matched to today's 502 S&P 500 names by SEC company number. Rules fixed
+before any result: original Form 4s only, code P (open-market purchase) by an
+officer or director, at least $25k, filed within 30 days of the trade; bought
+at the close of the day after the filing date became public; held 63 trading
+days, equal weight; 5 bp per side. 4,638 qualifying buys in 426 stocks, about
+57 names held on an average day.
+
+- **No edge in large caps.** Above the equal-weight portfolio of the same
+  survivors: +0.9%/yr, t 0.7. Market-adjusted (beta 1.08): -0.3%/yr, t -0.2.
+- **The event study agrees.** Average return above the market after a buy:
+  -0.1% after 5 days, +0.1% after 21, +0.7% after 63; none distinguishable
+  from zero (t -0.7, 0.4, 0.9). Only about half the buys beat the market.
+- **The four pre-declared variants all fail too:** 21-day hold -1.3%/yr,
+  cluster buys (2+ insiders in 30 days) +1.6%, CEO/CFO only +2.0%, $100k+
+  only +1.2%; all t under 0.8.
+- Overfitting score (DSR) about 0.01 at the house count (746), and at most
+  0.59 even as a single trial. Correlation with the fund: -0.02.
+
+**Verdict: not added, and no insider-data bot is worth building for S&P 500
+trading.** This fits the literature: the effect lives mostly in small,
+less-watched companies, and in large caps it was arbitraged away once the
+filings became instantly public. What would change it: a small-cap universe
+with delisted stocks included (needs a price source with dead tickers), as a
+new, separately counted trial. Adds 5 to the trial count (now 746).
+
 ## 4. Carried over from earlier discussions
 
 - Drop the pairs sleeve: now required, the 2026-12-29 independent review showed
