@@ -1,24 +1,18 @@
 {
- "as_of": "2027-01-01T01:58:32+00:00",
+ "as_of": "2027-01-02T02:06:40+00:00",
  "kill_switch": null,
  "paused": false,
  "accounts": [
   {
    "account": "MAIN",
-   "issues": [
-    "1 orders were rejected last run"
-   ],
-   "equity": 43503.16,
+   "issues": [],
+   "equity": 43485.0,
    "peak": 43797.51,
-   "drawdown": -0.0067,
-   "drift": 0.024,
+   "drawdown": -0.0071,
+   "drift": 0.179,
    "pending_trades": [
-    "sell DBC $168",
-    "buy FXY $169",
-    "buy IEF $213",
-    "buy LQD $228",
-    "buy SHY $149",
-    "buy TLT $113"
+    "sell HYG $7,785",
+    "sell UUP $0"
    ],
    "heartbeat": "3h ago, ok, live"
   },
@@ -33,9 +27,7 @@
    "heartbeat": "retired, not checked (no keys configured)"
   }
  ],
- "alerts": [
-  "MAIN: 1 orders were rejected last run"
- ],
+ "alerts": [],
  "execution": {
   "n": 40,
   "notional": 86778,
@@ -107,5 +99,5 @@
    }
   ]
  },
- "status": "ALERT"
+ "status": "OK"
 }
